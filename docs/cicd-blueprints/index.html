@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CI/CD Signed Webhook Blueprints — GitChain Audit</title>
+  <link rel="stylesheet" href="../../assets/style.css" />
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="../../"><span class="brand-box">G</span><span>GitChain Audit</span></a>
+      <div class="nav-links">
+        <a href="../../tools/soc2-cc8-1-sample-exception-calculator/">CC8.1 Calculator</a>
+        <a href="../../tools/jira-connect-eos-egress-checker/">Connect EoS Checker</a>
+        <a class="active" href="./">CI/CD Blueprints</a>
+        <a href="../../security/">Security &amp; Trust</a>
+        <a href="../../samples/06-verify-binder-offline.html">Sample Verifier</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <span class="pill pill-info">Zero-Dependency HMAC-SHA256 Signing</span>
+    <h1 style="margin:10px 0 6px;">CI/CD Signed Webhook Blueprints</h1>
+    <p class="muted" style="margin:0 0 22px;">
+      Every provider signs <code>${X-GitChain-Timestamp}.${rawBody}</code> with HMAC-SHA256 and captures both
+      <code>commitSha</code> and <code>gitTreeSha</code> (<code>git rev-parse HEAD^{tree}</code>) so squash merges and cherry-picks validate deterministically under <code>CTRL-06</code>.
+    </p>
+
+    <div class="card">
+      <h2>1. GitHub Actions</h2>
+      <div class="code">name: Emit Signed GitChain Evidence
+on:
+  push:
+    branches: [main]
+jobs:
+  emit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }
+      - uses: actions/setup-node@v4
+        with: { node-version: "24" }
+      - env:
+          GITCHAIN_URL: ${{ secrets.GITCHAIN_WEBTRIGGER_URL }}
+          GITCHAIN_SECRET: ${{ secrets.GITCHAIN_WEBHOOK_SECRET }}
+        run: |
+          node --input-type=module -e '
+            import { createHmac } from "node:crypto";
+            import { execSync } from "node:child_process";
+            const sha = process.env.GITHUB_SHA;
+            const tree = execSync("git rev-parse HEAD^{tree}").toString().trim();
+            const ts = String(Math.floor(Date.now() / 1000));
+            const raw = JSON.stringify({ deliveryId: `gha-${process.env.GITHUB_RUN_ID}-${sha.slice(0,8)}`, windowId: "WIN-2026-Q4-PROD", payload: {/* 5-stage object */} });
+            const sig = "sha256=" + createHmac("sha256", process.env.GITCHAIN_SECRET).update(`${ts}.${raw}`).digest("hex");
+            const res = await fetch(process.env.GITCHAIN_URL, { method: "POST", headers: { "content-type": "application/json", "x-gitchain-timestamp": ts, "x-gitchain-signature": sig }, body: raw });
+            console.log(res.status, await res.text());
+          '</div>
+    </div>
+
+    <div class="card">
+      <h2>2. GitLab CI (Merge Trains)</h2>
+      <div class="code">emit_gitchain_evidence:
+  stage: deploy
+  image: node:24-alpine
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  script:
+    - |
+      node --input-type=module -e '
+        import { createHmac } from "node:crypto";
+        import { execSync } from "node:child_process";
+        const sha = process.env.CI_COMMIT_SHA;
+        const tree = execSync("git rev-parse HEAD^{tree}").toString().trim();
+        const ts = String(Math.floor(Date.now() / 1000));
+        const raw = JSON.stringify({ deliveryId: `gl-${process.env.CI_PIPELINE_ID}-${sha.slice(0,8)}`, windowId: "WIN-2026-Q4-PROD", payload: {/* 5-stage object */} });
+        const sig = "sha256=" + createHmac("sha256", process.env.GITCHAIN_WEBHOOK_SECRET).update(`${ts}.${raw}`).digest("hex");
+        const res = await fetch(process.env.GITCHAIN_WEBTRIGGER_URL, { method: "POST", headers: { "content-type": "application/json", "x-gitchain-timestamp": ts, "x-gitchain-signature": sig }, body: raw });
+        console.log(res.status, await res.text());
+      '</div>
+    </div>
+
+    <div class="card">
+      <h2>3. Bitbucket Pipelines</h2>
+      <div class="code">pipelines:
+  branches:
+    main:
+      - step:
+          name: Emit Signed GitChain Evidence
+          image: node:24-alpine
+          script:
+            - |
+              node --input-type=module -e '
+                import { createHmac } from "node:crypto";
+                import { execSync } from "node:child_process";
+                const sha = process.env.BITBUCKET_COMMIT;
+                const tree = execSync("git rev-parse HEAD^{tree}").toString().trim();
+                const ts = String(Math.floor(Date.now() / 1000));
+                const raw = JSON.stringify({ deliveryId: `bb-${process.env.BITBUCKET_BUILD_NUMBER}-${sha.slice(0,8)}`, windowId: "WIN-2026-Q4-PROD", payload: {/* 5-stage object */} });
+                const sig = "sha256=" + createHmac("sha256", process.env.GITCHAIN_WEBHOOK_SECRET).update(`${ts}.${raw}`).digest("hex");
+                const res = await fetch(process.env.GITCHAIN_WEBTRIGGER_URL, { method: "POST", headers: { "content-type": "application/json", "x-gitchain-timestamp": ts, "x-gitchain-signature": sig }, body: raw });
+                console.log(res.status, await res.text());
+              '</div>
+    </div>
+
+    <div class="card">
+      <h2>4. Azure DevOps Pipelines</h2>
+      <div class="code">steps:
+  - task: NodeTool@0
+    inputs: { versionSpec: '24.x' }
+  - script: |
+      node --input-type=module -e '
+        import { createHmac } from "node:crypto";
+        import { execSync } from "node:child_process";
+        const sha = process.env.BUILD_SOURCEVERSION;
+        const tree = execSync("git rev-parse HEAD^{tree}").toString().trim();
+        const ts = String(Math.floor(Date.now() / 1000));
+        const raw = JSON.stringify({ deliveryId: `ado-${process.env.BUILD_BUILDID}-${sha.slice(0,8)}`, windowId: "WIN-2026-Q4-PROD", payload: {/* 5-stage object */} });
+        const sig = "sha256=" + createHmac("sha256", process.env.GITCHAIN_WEBHOOK_SECRET).update(`${ts}.${raw}`).digest("hex");
+        const res = await fetch(process.env.GITCHAIN_WEBTRIGGER_URL, { method: "POST", headers: { "content-type": "application/json", "x-gitchain-timestamp": ts, "x-gitchain-signature": sig }, body: raw });
+        console.log(res.status, await res.text());
+      '
+    env:
+      GITCHAIN_WEBTRIGGER_URL: $(GITCHAIN_WEBTRIGGER_URL)
+      GITCHAIN_WEBHOOK_SECRET: $(GITCHAIN_WEBHOOK_SECRET)</div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div><strong>ZeroEgress Compliance Labs</strong> · GitChain Audit</div>
+      <div class="footer-links">
+        <a href="../../security/">Security &amp; Trust</a>
+        <a href="../../legal/privacy/">Privacy Policy</a>
+        <a href="../../legal/terms/">Terms of Service</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

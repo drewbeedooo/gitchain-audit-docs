@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Jira Connect Jan 31, 2027 EoS &amp; Egress Risk Checker — GitChain Audit</title>
+  <link rel="stylesheet" href="../../assets/style.css" />
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="../../"><span class="brand-box">G</span><span>GitChain Audit</span></a>
+      <div class="nav-links">
+        <a href="../soc2-cc8-1-sample-exception-calculator/">CC8.1 Calculator</a>
+        <a class="active" href="./">Connect EoS Checker</a>
+        <a href="../../docs/cicd-blueprints/">CI/CD Blueprints</a>
+        <a href="../../security/">Security &amp; Trust</a>
+        <a href="../../samples/06-verify-binder-offline.html">Sample Verifier</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <span class="pill pill-warn">Connect End of Support: January 31, 2027</span>
+    <h1 style="margin:10px 0 6px;">Jira Connect EoS &amp; Data-Egress Risk Checker</h1>
+    <p class="muted" style="margin:0 0 22px;">
+      Paste any Forge <code>manifest.yml</code> or legacy <code>atlassian-connect.json</code> to evaluate
+      Runs on Atlassian eligibility, Connect EoS exposure, outbound egress domains, dynamic webtriggers, and write scopes — 100% locally in your browser.
+    </p>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Paste App Descriptor</h2>
+        <div class="btn-row" style="margin-bottom:10px;">
+          <button class="btn btn-sm" id="btnGood">Load GitChain Audit (RoA)</button>
+          <button class="btn btn-sm" id="btnEgress">Load Egress Forge Example</button>
+          <button class="btn btn-sm" id="btnConnect">Load Legacy Connect Example</button>
+        </div>
+        <textarea id="input" class="mono" style="height:260px;" spellcheck="false"></textarea>
+        <div style="margin-top:10px;">
+          <button class="btn btn-primary" id="btnCheck">Analyze Risk &amp; RoA Eligibility</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Assessment Result</h2>
+        <div id="verdict" style="margin-bottom:12px;"></div>
+        <table>
+          <thead><tr><th>Check</th><th>Status</th><th>Detail</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div><strong>ZeroEgress Compliance Labs</strong> · GitChain Audit</div>
+      <div class="footer-links">
+        <a href="../../security/">Security &amp; Trust</a>
+        <a href="../../legal/privacy/">Privacy Policy</a>
+        <a href="../../legal/terms/">Terms of Service</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var GOOD = "modules:\n  webtrigger:\n    - key: gitchain-inbound-webhook\n      function: inbound-webhook-fn\n      response:\n        type: static\napp:\n  licensing:\n    enabled: true\n  runtime:\n    name: nodejs24.x\npermissions:\n  scopes:\n    - read:jira-work\n    - read:jira-user\n    - storage:app";
+      var EGRESS = "remotes:\n  - key: external-saas\n    baseUrl: https://api.vendor-example.com\nmodules:\n  webtrigger:\n    - key: hook\n      function: fn\n      response:\n        type: dynamic\npermissions:\n  external:\n    fetch:\n      backend:\n        - api.vendor-example.com\n  scopes:\n    - write:jira-work";
+      var CONNECT = '{\n  "key": "legacy-connect-audit",\n  "baseUrl": "https://legacy-vendor.example.com",\n  "authentication": { "type": "jwt" },\n  "scopes": ["READ", "WRITE", "ADMIN"]\n}';
+
+      var box = document.getElementById('input');
+      function analyze() {
+        var txt = box.value || '';
+        var isConnect = /"authentication"\s*:|"baseUrl"\s*:|connectModules\s*:/i.test(txt);
+        var hasRemotes = /^\s*remotes\s*:/m.test(txt);
+        var hasExternal = /^\s*external\s*:/m.test(txt) || /fetch\s*:\s*[\r\n]+\s*backend/m.test(txt);
+        var hasDynamic = /type:\s*dynamic\b/m.test(txt);
+        var hasWrite = /write:jira-work|manage:jira|"WRITE"|"ADMIN"/i.test(txt);
+        var hasUserAccess = /userAccess:\s*true/i.test(txt);
+
+        var checks = [
+          ['Connect EoS (Jan 31, 2027)', !isConnect, isConnect ? 'Connect descriptor/modules detected (25% Marketplace fee & EoS risk)' : 'Pure Forge'],
+          ['Zero Forge Remotes', !hasRemotes, hasRemotes ? 'Disqualifies Runs on Atlassian badge' : 'None declared'],
+          ['Zero External Egress', !hasExternal, hasExternal ? 'Outbound fetch egress breaks zero-egress guarantee' : 'None declared'],
+          ['Static Web Triggers Only', !hasDynamic, hasDynamic ? 'type: dynamic disqualifies Runs on Atlassian' : 'Compliant'],
+          ['Read-Only Scopes', !hasWrite, hasWrite ? 'Includes Jira write/admin mutation scopes' : 'Minimal read-only'],
+          ['Reversible Site Billing', !hasUserAccess, hasUserAccess ? 'access.userAccess: true is irreversible' : 'Standard site-wide']
+        ];
+
+        var fails = checks.filter(function (c) { return !c[1]; }).length;
+        document.getElementById('verdict').innerHTML = fails === 0
+          ? '<span class="pill pill-ok">RUNS ON ATLASSIAN ELIGIBLE · ZERO EGRESS</span>'
+          : '<span class="pill pill-bad">' + fails + ' RISK(S) DETECTED — REVIEW BEFORE JAN 31, 2027</span>';
+
+        document.getElementById('rows').innerHTML = checks.map(function (c) {
+          return '<tr><td><strong>' + c[0] + '</strong></td><td><span class="pill ' +
+            (c[1] ? 'pill-ok' : 'pill-bad') + '">' + (c[1] ? 'PASS' : 'RISK') +
+            '</span></td><td>' + c[2] + '</td></tr>';
+        }).join('');
+      }
+
+      document.getElementById('btnGood').addEventListener('click', function () { box.value = GOOD; analyze(); });
+      document.getElementById('btnEgress').addEventListener('click', function () { box.value = EGRESS; analyze(); });
+      document.getElementById('btnConnect').addEventListener('click', function () { box.value = CONNECT; analyze(); });
+      document.getElementById('btnCheck').addEventListener('click', analyze);
+      box.value = GOOD;
+      analyze();
+    })();
+  </script>
+</body>
+</html>

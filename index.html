@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GitChain Audit — Zero-Egress SOC 2 &amp; ISO 27001 Ledger for Jira Cloud</title>
+  <link rel="stylesheet" href="./assets/style.css" />
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="./">
+        <span class="brand-box">G</span>
+        <span>GitChain Audit</span>
+      </a>
+      <div class="nav-links">
+        <a href="./tools/soc2-cc8-1-sample-exception-calculator/">CC8.1 Calculator</a>
+        <a href="./tools/jira-connect-eos-egress-checker/">Connect EoS Checker</a>
+        <a href="./docs/cicd-blueprints/">CI/CD Blueprints</a>
+        <a href="./security/">Security &amp; Trust</a>
+        <a href="./samples/06-verify-binder-offline.html">Sample Verifier</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <section class="hero">
+      <span class="pill pill-ok">100% Zero-Egress · Runs on Atlassian Eligible</span>
+      <h1>Cryptographic SOC 2 &amp; ISO 27001 Change Evidence Inside Jira Cloud</h1>
+      <p>
+        Link every Jira CAB approval to its exact Git commit, <code>gitTreeSha</code> release lineage,
+        independent human PR review, and HMAC-SHA256–verified production deployment. Zero external
+        subprocessors, zero outbound egress, zero LLM in the compliance path.
+      </p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="./tools/soc2-cc8-1-sample-exception-calculator/">Try CC8.1 Risk Calculator</a>
+        <a class="btn" href="./tools/jira-connect-eos-egress-checker/">Check Connect EoS &amp; Egress</a>
+        <a class="btn" href="./samples/06-verify-binder-offline.html">Open Live Offline Verifier</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Five Forensic Audit Gaps GitChain Audit Closes Deterministically</h2>
+      <div class="grid-3">
+        <div>
+          <h3>1. Orphaned Hotfixes &amp; Typos</h3>
+          <p class="muted">Flags production deployments citing missing or nonexistent Jira keys (<code>CTRL-01</code>) with authoritative tenant verification.</p>
+        </div>
+        <div>
+          <h3>2. SoD &amp; Identity Collisions</h3>
+          <p class="muted">Blocks self-approvals, stale reviews after post-approval pushes (<code>CTRL-04</code>), unsupervised AI agent merges, and cross-system Jira/Git aliases (<code>CTRL-05</code>).</p>
+        </div>
+        <div>
+          <h3>3. Retroactive &amp; Tampered Scope</h3>
+          <p class="muted">Enforces UTC pre-merge ordering (<code>CTRL-02</code>), SHA-256 <code>scopeSealHash</code> drift checks (<code>CTRL-03</code>), and a 72h Emergency PIR watchdog (<code>CTRL-07</code>).</p>
+        </div>
+        <div>
+          <h3>4. Cherry-Pick SHA Drift</h3>
+          <p class="muted">Validates release commits via exact <code>gitTreeSha</code> equivalence and ledger lineage (<code>CTRL-06</code>) across squash merges and backports.</p>
+        </div>
+        <div>
+          <h3>5. Offline CPA Binder Export</h3>
+          <p class="muted">Exports a 6-artifact ZIP with RFC 8785 JCS, domain-separated binary Merkle proofs, and a standalone WebCrypto verifier (zero live Jira seats needed).</p>
+        </div>
+        <div>
+          <h3>6. 100% Runs on Atlassian</h3>
+          <p class="muted">Built natively on Forge (<code>nodejs24.x</code>, Custom Entities, Static Web Triggers, read-only scopes). No Connect modules, no remotes, no external servers.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Transparent Progressive Seat Pricing (Paid via Atlassian)</h2>
+      <p class="muted">Standard site-wide Marketplace billing (<code>$49/mo</code> flat 1–10 seats, <code>$2.80</code> 11–100, <code>$1.35</code> 101–250, <code>$0.65</code> 251–1,000; 10-month annual rule).</p>
+      <div class="grid-2" style="align-items:center;">
+        <div>
+          <label for="seatSlider" style="font-weight:700;display:flex;justify-content:space-between;">
+            <span>Jira Cloud Seats</span>
+            <span id="seatOut">100 seats</span>
+          </label>
+          <input id="seatSlider" type="range" min="10" max="1000" step="10" value="100" style="width:100%;margin-top:8px;" />
+        </div>
+        <div class="grid-2">
+          <div class="kpi">
+            <div class="label">Monthly</div>
+            <div class="val" id="moOut">$301</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Annual (10-mo rule)</div>
+            <div class="val" style="color:var(--brand);" id="yrOut">$3,010</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div><strong>ZeroEgress Compliance Labs</strong> · GitChain Audit for Jira Cloud</div>
+      <div class="footer-links">
+        <a href="./security/">Security &amp; Trust</a>
+        <a href="./legal/privacy/">Privacy Policy</a>
+        <a href="./legal/terms/">Terms of Service</a>
+        <a href="mailto:drewbeedooo@gmail.com">Support</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var slider = document.getElementById('seatSlider');
+      function update() {
+        var s = Number(slider.value);
+        var m = 49;
+        if (s > 10) m += Math.min(s - 10, 90) * 2.8;
+        if (s > 100) m += Math.min(s - 100, 150) * 1.35;
+        if (s > 250) m += Math.min(s - 250, 750) * 0.65;
+        document.getElementById('seatOut').textContent = s + ' seats';
+        document.getElementById('moOut').textContent = '$' + Math.round(m).toLocaleString();
+        document.getElementById('yrOut').textContent = '$' + Math.round(m * 10).toLocaleString();
+      }
+      slider.addEventListener('input', update);
+      update();
+    })();
+  </script>
+</body>
+</html>

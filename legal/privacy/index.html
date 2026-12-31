@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy Policy — GitChain Audit</title>
+  <link rel="stylesheet" href="../../assets/style.css" />
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="../../"><span class="brand-box">G</span><span>GitChain Audit</span></a>
+      <div class="nav-links">
+        <a href="../../security/">Security &amp; Trust</a>
+        <a class="active" href="./">Privacy Policy</a>
+        <a href="../terms/">Terms of Service</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap-narrow">
+    <h1 style="margin:0 0 6px;">Privacy Policy</h1>
+    <p class="muted">Effective Date: December 31, 2026 · Operator: <strong>ZeroEgress Compliance Labs</strong></p>
+
+    <div class="card">
+      <h2>1. Zero External Data Transfer</h2>
+      <p>GitChain Audit operates exclusively on Atlassian Forge infrastructure. The application makes <strong>zero outbound network requests</strong> to ZeroEgress Compliance Labs servers or any third-party processors. All customer data remains inside Atlassian Cloud under your site's Atlassian Data Residency controls.</p>
+    </div>
+
+    <div class="card">
+      <h2>2. Data Processed Inside Atlassian Forge</h2>
+      <ul>
+        <li>Jira issue keys, summaries, descriptions, rollback plans, and approval changelog metadata fetched via read-only <code>read:jira-work</code>.</li>
+        <li>Inbound CI/CD webhook metadata (commit SHA, tree SHA, PR number, review state, deployment timestamp) verified via HMAC-SHA256.</li>
+        <li>Canonical identity mappings linking Jira account IDs to Git provider handles. Email addresses supplied by administrators are converted to one-way SHA-256 digests (<code>emailSha256</code>) before storage; raw emails are not persisted or logged.</li>
+        <li>Encrypted signing secrets stored strictly in Forge's encrypted secret store.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>3. Retention &amp; Deletion</h2>
+      <p>All ledger data is stored exclusively in your Jira Cloud instance's Forge storage and is deleted in accordance with Atlassian's Forge app uninstallation and data retention policies.</p>
+    </div>
+
+    <div class="card">
+      <h2>4. Contact</h2>
+      <p>For privacy inquiries or data protection questions, contact <a href="mailto:drewbeedooo@gmail.com">drewbeedooo@gmail.com</a>.</p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div><strong>ZeroEgress Compliance Labs</strong> · GitChain Audit</div>
+      <div class="footer-links">
+        <a href="../../security/">Security &amp; Trust</a>
+        <a href="./">Privacy Policy</a>
+        <a href="../terms/">Terms of Service</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

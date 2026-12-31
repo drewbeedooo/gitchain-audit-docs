@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Security &amp; Trust Center — GitChain Audit</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="../"><span class="brand-box">G</span><span>GitChain Audit</span></a>
+      <div class="nav-links">
+        <a href="../tools/soc2-cc8-1-sample-exception-calculator/">CC8.1 Calculator</a>
+        <a href="../tools/jira-connect-eos-egress-checker/">Connect EoS Checker</a>
+        <a href="../docs/cicd-blueprints/">CI/CD Blueprints</a>
+        <a class="active" href="./">Security &amp; Trust</a>
+        <a href="../samples/06-verify-binder-offline.html">Sample Verifier</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap-narrow">
+    <span class="pill pill-ok">Zero External Subprocessors · Runs on Atlassian</span>
+    <h1 style="margin:10px 0 6px;">Security, Architecture &amp; Support</h1>
+    <p class="muted">Last updated: December 31, 2026 · Vendor: <strong>ZeroEgress Compliance Labs</strong></p>
+
+    <div class="card">
+      <h2>Zero-Egress Architecture</h2>
+      <ul>
+        <li><strong>No external servers or databases:</strong> Runs 100% inside Atlassian Forge (<code>nodejs24.x</code>, <code>arm64</code>) using Atlassian-hosted Forge Custom Entities and Object Store.</li>
+        <li><strong>No outbound egress:</strong> Zero <code>remotes</code>, zero <code>connectModules</code>, zero <code>providers</code>, and zero <code>permissions.external</code> entries.</li>
+        <li><strong>Static Web Triggers only:</strong> Inbound CI/CD webhooks validate <code>X-GitChain-Signature</code> (HMAC-SHA256 via <code>crypto.timingSafeEqual</code>), reject timestamp skew &gt;300s, deduplicate replays for 7 days, and return only declared static outputs.</li>
+        <li><strong>Deterministic compliance verdicts:</strong> No LLMs or external AI APIs are used anywhere in compliance evaluation or hash chaining.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Minimal Read-Only OAuth Scopes</h2>
+      <table>
+        <thead><tr><th>Scope</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>read:jira-work</code></td><td>Read authoritative Jira issue summary, description, rollback plan, and changelog.</td></tr>
+          <tr><td><code>read:jira-user</code></td><td>Resolve Jira account IDs for cross-system Segregation of Duties verification.</td></tr>
+          <tr><td><code>storage:app</code></td><td>Persist immutable hash-chained ledger records, Merkle windows, and encrypted HMAC secrets inside Atlassian Forge storage.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Data Minimization &amp; Subprocessors</h2>
+      <ul>
+        <li><strong>Subprocessors:</strong> <strong>None</strong> outside Atlassian Cloud (Forge runtime &amp; storage).</li>
+        <li><strong>PII Handling:</strong> Identity mappings store SHA-256 digests (<code>emailSha256</code>) rather than raw email addresses. Raw webhook bodies and secrets are never written to logs.</li>
+        <li><strong>Data Residency:</strong> Inherits your Jira Cloud site's Atlassian Forge Data Residency region.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Support &amp; Security Contact</h2>
+      <p style="margin:0 0 10px;">
+        Customer Support &amp; Vulnerability Disclosure: <a href="mailto:drewbeedooo@gmail.com">drewbeedooo@gmail.com</a><br />
+        Target initial response: within 2 business days (24 hours for critical security reports).
+      </p>
+      <a class="btn btn-primary" href="../samples/06-verify-binder-offline.html">Verify Sample Evidence Binder Offline →</a>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div><strong>ZeroEgress Compliance Labs</strong> · GitChain Audit</div>
+      <div class="footer-links">
+        <a href="./">Security &amp; Trust</a>
+        <a href="../legal/privacy/">Privacy Policy</a>
+        <a href="../legal/terms/">Terms of Service</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
