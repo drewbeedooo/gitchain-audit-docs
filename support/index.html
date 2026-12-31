@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Support — GitChain Audit</title>
+  <link rel="icon" type="image/png" href="../assets/logo-144.png" />
+  <link rel="stylesheet" href="../assets/style.css" />
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="../"><img class="brand-logo" src="../assets/logo-144.png" alt="GitChain Audit" width="28" height="28" /><span>GitChain Audit</span></a>
+      <div class="nav-links">
+        <a href="../tools/soc2-cc8-1-sample-exception-calculator/">CC8.1 Calculator</a>
+        <a href="../tools/jira-connect-eos-egress-checker/">Connect EoS Checker</a>
+        <a href="../docs/cicd-blueprints/">CI/CD Blueprints</a>
+        <a href="../security/">Security &amp; Trust</a>
+        <a class="active" href="./">Support</a>
+        <a href="../samples/06-verify-binder-offline.html">Sample Verifier</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap-narrow">
+    <span class="pill pill-ok">Customer Support · Zero-Egress Runs on Atlassian</span>
+    <h1 style="margin:10px 0 6px;">GitChain Audit Support</h1>
+    <p class="muted">Get help installing, configuring, or troubleshooting <strong>GitChain Audit for Jira Cloud</strong>.</p>
+
+    <div class="card">
+      <h2>Contact &amp; Response Targets</h2>
+      <table>
+        <thead><tr><th>Channel</th><th>Contact</th><th>Target Initial Response</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Technical &amp; Billing Support</strong></td>
+            <td><a href="mailto:support@gitchainaudit.com">support@gitchainaudit.com</a></td>
+            <td>Within 2 business days (Mon–Fri, US business hours)</td>
+          </tr>
+          <tr>
+            <td><strong>Security &amp; Vulnerability Disclosure</strong></td>
+            <td><a href="mailto:security@gitchainaudit.com">security@gitchainaudit.com</a></td>
+            <td>Within 24 hours for critical security reports</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="muted" style="margin:12px 0 0;">
+        <strong>Privacy reminder:</strong> Never email HMAC signing secrets or raw credentials. GitChain Audit has zero outbound egress and we never need access to your Jira site or secrets to troubleshoot.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>Self-Service Setup &amp; Troubleshooting</h2>
+      <ul>
+        <li><strong><code>401 Unauthorized</code> on CI/CD webhook:</strong> Confirm your pipeline signs <code>${X-GitChain-Timestamp}.${rawBody}</code> with HMAC-SHA256 in <code>X-GitChain-Signature</code> (prefixed with <code>sha256=</code>) and runner clock skew is &le;300 seconds.</li>
+        <li><strong><code>422 Unprocessable Entity</code> on ingest:</strong> Verify all 5 payload stages (<code>jira</code>, <code>commit</code>, <code>pullRequest</code>, <code>ci</code>, <code>deployment</code>) are present and <code>gitTreeSha</code> is populated via <code>git rev-parse HEAD^{tree}</code>.</li>
+        <li><strong><code>CTRL-05</code> Identity Mapping:</strong> Map Jira Account IDs to Git handles inside the Auditor Console. Email addresses are hashed via SHA-256 locally before storage.</li>
+        <li><strong>Offline CPA Verification:</strong> Open <code>06-verify-binder-offline.html</code> from any exported Evidence Binder ZIP in any modern browser with zero network access.</li>
+      </ul>
+      <div class="btn-row" style="margin-top:14px;">
+        <a class="btn btn-primary" href="../docs/cicd-blueprints/">CI/CD Webhook Blueprints</a>
+        <a class="btn" href="../security/">Security &amp; Trust Center</a>
+        <a class="btn" href="../samples/06-verify-binder-offline.html">Open Sample Offline Verifier</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div><strong>GitChain Audit</strong> · Zero-Egress Change Ledger for Jira Cloud</div>
+      <div class="footer-links">
+        <a href="./">Support</a>
+        <a href="../security/">Security &amp; Trust</a>
+        <a href="../legal/privacy/">Privacy Policy</a>
+        <a href="../legal/terms/">Terms of Service</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
