@@ -73,7 +73,7 @@
 
     <section class="card">
       <h2>Transparent Progressive Seat Pricing (Paid via Atlassian)</h2>
-      <p class="muted">Standard site-wide Marketplace billing (<code>$49/mo</code> flat 1–10 seats, <code>$2.80</code> 11–100, <code>$1.35</code> 101–250, <code>$0.65</code> 251–1,000; 10-month annual rule).</p>
+      <p class="muted">Standard site-wide Marketplace billing (<code>$29/mo</code> flat 1–10 seats, <code>$3.01/seat</code> 1–100, <code>$1.35</code> 101–250, <code>$0.65</code> 251–1,000; 10-month annual rule).</p>
       <div class="grid-2" style="align-items:center;">
         <div>
           <label for="seatSlider" style="font-weight:700;display:flex;justify-content:space-between;">
@@ -113,8 +113,7 @@
       var slider = document.getElementById('seatSlider');
       function update() {
         var s = Number(slider.value);
-        var m = 49;
-        if (s > 10) m += Math.min(s - 10, 90) * 2.8;
+        var m = s <= 10 ? 29 : Math.min(s, 100) * 3.01;
         if (s > 100) m += Math.min(s - 100, 150) * 1.35;
         if (s > 250) m += Math.min(s - 250, 750) * 0.65;
         document.getElementById('seatOut').textContent = s + ' seats';
