@@ -23,19 +23,24 @@ GitChain Audit is a **100% zero-egress, Runs on Atlassian** pure Forge app for *
   - `402 {"error":"active_marketplace_license_required"}` (`unlicensed`)
   - `422 {"error":"schema_validation_failed"}` (`invalid-payload`)
   - `503 {"error":"ledger_contention_retry"}` (`conflict-retry`)
-- **Authentication & Replay Protection:** Inbound CI/CD webhooks verify `X-GitChain-Signature` (`sha256=<hex>`) HMAC-SHA256 over `${X-GitChain-Timestamp}.${rawBody}` using `node:crypto` `timingSafeEqual`, reject timestamp skew >300s, and deduplicate replays via 7-day KVS TTL keys.
+- **Open-Source GitHub Action & CLI (MIT, zero deps):** https://github.com/drewbeedooo/gitchain-audit-action (`v1.0.0`, `uses: drewbeedooo/gitchain-audit-action@v1`)
+- **Security.txt (RFC 9116):** https://gitchainaudit.com/.well-known/security.txt
+- **Interactive Rule Playground:** https://gitchainaudit.com/tools/change-control-playground/
+- **Guides:** https://gitchainaudit.com/guides/soc2-cc8-1-jira-git-audit-guide/ and https://gitchainaudit.com/guides/jira-connect-eos-2027-forge-migration/
+- **Sample Sealed Binder Artifacts:** https://gitchainaudit.com/samples/06-verify-binder-offline.html, https://gitchainaudit.com/samples/05-print-ready-audit-report.html, https://gitchainaudit.com/samples/GitChain-Binder-WIN-2026-Q4-PROD.zip
+- **Authentication & Replay Protection:** Inbound CI/CD webhooks strictly verify timestamped `X-GitChain-Signature` (`sha256=<hex>`) HMAC-SHA256 over `${X-GitChain-Timestamp}.${rawBody}` (no unsigned raw-body fallback in `v2.2.0` hardening) using `node:crypto` `timingSafeEqual`, reject timestamp skew >300s, and deduplicate replays via 7-day KVS TTL keys. When no Jira changelog snapshot exists, Forge queries `/rest/api/3/issue/{key}` authoritatively via `asApp().requestJira()`.
 - **Deterministic Compliance Engine:** All rules in `src/core/` are pure deterministic TypeScript — zero `@forge/llm`, zero external AI APIs, zero `fetch()`, zero `Math.random()`, zero unseeded `Date.now()`.
 - **Data Minimization:** Identity mappings store one-way SHA-256 digests (`emailSha256`) rather than raw email addresses. Secrets live strictly in `kvs.setSecret` (requiring Jira `ADMINISTER` check via `asUser()`). Raw webhook bodies, secrets, and PII are never logged.
 - **Data Residency:** Inherits Atlassian Forge Data Residency regions automatically (US, EU, Germany, UK, Australia, Canada, Japan, Singapore, South Korea, India, Switzerland).
 
 ## 3. Deterministic Control Matrix (`CTRL-01` through `CTRL-07`)
 - **`CTRL-01` — Authoritative Jira Issue Spine** (`SOC 2 CC8.1`, `ISO 27001 A.8.32`): `linkedJiraIssueIds.length >= 1 && tenantIssueVerified === true`. Catches orphaned hotfixes and typo Jira keys.
-- **`CTRL-02` — Pre-Merge Causal Approval Timing** (`SOC 2 CC8.1`, `ISO 27001 A.8.32`): `changeCategory === 'EMERGENCY' || (created <= approved < prMerged <= deployed)` in UTC. Catches retroactive approvals.
+- **`CTRL-02` — Pre-Merge Causal Approval Timing** (`SOC 2 CC8.1`, `ISO 27001 A.8.32`): `(changeCategory === 'EMERGENCY' && prMerged <= deployed) || (created <= approved < prMerged <= deployed)` in UTC. Catches retroactive approvals and invalid merge/deploy ordering.
 - **`CTRL-03` — Post-Approval Scope Seal & Rollback Plan** (`SOC 2 CC8.1`): `approvedScopeSealHash === currentScopeSealHashAtDeploy && rollbackPlan.length > 0`. Catches post-CAB ticket scope tampering and missing rollback plans.
-- **`CTRL-04` — Independent PR Review SoD & Head SHA Freshness** (`SOC 2 CC8.1`, `ISO 27001 A.8.32`): `reviewState === 'APPROVED' && reviewer !== author && reviewer=HUMAN && author!=='UNSUPERVISED_AGENT' && reviewedHeadSha === prHeadShaAtMerge`. Catches self-reviews, stale reviews after post-approval pushes, and unsupervised AI coding agent merges.
+- **`CTRL-04` — Independent PR Review SoD & Head SHA Freshness** (`SOC 2 CC8.1`, `ISO 27001 A.8.32`): `reviewState === 'APPROVED' && reviewer !== author && reviewer=HUMAN && author!=='UNSUPERVISED_AGENT' && reviewedHeadSha === prHeadShaAtMerge && reviewedAtUtc <= prMergedAtUtc`. Catches self-reviews, stale reviews after post-approval pushes, retroactive post-merge reviews, and unsupervised AI coding agent merges.
 - **`CTRL-05` — Cross-System Business/CAB Approval SoD** (`SOC 2 CC8.1`): `approver=HUMAN && approverCanonicalId !== authorCanonicalId && approverCanonicalId !== deployerCanonicalId`. Catches Jira/Git alias collisions using canonical identity maps.
 - **`CTRL-06` — Release Artifact & Cherry-Pick Tree-SHA Lineage** (`SOC 2 CC8.1`, `ISO 27001 A.8.32`): `deployedCommitSha === prMergeSha || deployedGitTreeSha === approvedPrTreeSha || verifiedCherryPickInLedger(sourceSha)`. Handles squash merges and cherry-picked backports deterministically.
-- **`CTRL-07` — 72h Emergency Break-Glass PIR SLA** (`SOC 2 CC8.1`): `category !== 'EMERGENCY' || (pirApprovedUtc <= deployedAtUtc + 72h && pirApprover !== deployer)`. Monitored by an hourly Forge scheduled watchdog.
+- **`CTRL-07` — 72h Emergency Break-Glass PIR SLA** (`SOC 2 CC8.1`): `category !== 'EMERGENCY' || (pirApprovedUtc <= deployedAtUtc + 72h && pirApprover !== deployer && pirApprover !== author)`. Monitored by an hourly Forge scheduled watchdog.
 
 Verdict statuses: `COMPLIANT`, `VIOLATION_DETECTED`, `PENDING_72H_PIR`, `AWAITING_DEPLOY`.
 
@@ -46,7 +51,7 @@ Sealed release windows export a deterministic STORE PKZIP containing:
 3. `03-exceptions-and-pir-log.jcs.json` — Complete log of `VIOLATION_DETECTED`, `PENDING_72H_PIR`, and `EMERGENCY` changes.
 4. `04-control-matrix-soc2-iso27001.json` — `CTRL-01..07` roll-up (`deterministicEngine: true`, `llmInCompliancePath: false`).
 5. `05-print-ready-audit-report.html` — Executive print-ready summary report.
-6. `06-verify-binder-offline.html` — Zero-dependency standalone browser WebCrypto verifier (zero live Jira seats or internet access needed).
+6. `06-verify-binder-offline.html` — Zero-dependency standalone browser WebCrypto verifier (result-first summary, Merkle proofs, deterministic Fisher-Yates seed reproducibility verification, collapsible raw JSON drawer; zero live Jira seats or internet access needed).
 
 Note on verification trust model: RFC 8785 JCS payload hashes, event hashes, and Merkle inclusion proofs are verifiable **zero-secret offline** by any external auditor. `signatureHmac` is a symmetric internal tamper seal verifiable by holders of the tenant's Forge signing secret.
 

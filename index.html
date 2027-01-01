@@ -8,6 +8,7 @@
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://gitchainaudit.com/" />
   <link rel="alternate" type="text/plain" href="https://gitchainaudit.com/llms.txt" title="LLMs.txt" />
+  <link rel="alternate" type="application/atom+xml" href="https://gitchainaudit.com/feed.xml" title="GitChain Audit Feed" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="GitChain Audit" />
   <meta property="og:title" content="GitChain Audit — Zero-Egress SOC 2 &amp; ISO 27001 Evidence for Jira Cloud" />
@@ -119,12 +120,13 @@
         <span>GitChain Audit</span>
       </a>
       <div class="nav-links">
-        <a href="./tools/soc2-cc8-1-sample-exception-calculator/">CC8.1 Calculator</a>
-        <a href="./tools/jira-connect-eos-egress-checker/">Connect EoS Checker</a>
-        <a href="./docs/cicd-blueprints/">CI/CD Blueprints</a>
-        <a href="./security/">Security &amp; Trust</a>
+        <a href="./tools/change-control-playground/">Playground</a>
+        <a href="./tools/soc2-cc8-1-sample-exception-calculator/">CC8.1 Calc</a>
+        <a href="./tools/jira-connect-eos-egress-checker/">Connect EoS</a>
+        <a href="./docs/cicd-blueprints/">CI/CD</a>
+        <a href="./guides/soc2-cc8-1-jira-git-audit-guide/">Guides</a>
+        <a href="./security/">Security</a>
         <a href="./support/">Support</a>
-        <a href="./samples/06-verify-binder-offline.html">Sample Verifier</a>
       </div>
     </div>
   </nav>
@@ -142,8 +144,8 @@
           </p>
           <div class="btn-row">
             <a class="btn btn-primary" href="https://marketplace.atlassian.com/apps/3606837506" target="_blank" rel="noopener">View on Atlassian Marketplace ↗</a>
-            <a class="btn" href="./samples/06-verify-binder-offline.html">Try Live Offline Verifier</a>
-            <a class="btn" href="./docs/cicd-blueprints/">CI/CD Setup (&lt;15 min)</a>
+            <a class="btn" href="./tools/change-control-playground/">Try Interactive Playground</a>
+            <a class="btn" href="./samples/06-verify-binder-offline.html">Offline Verifier</a>
           </div>
           <div class="trust-strip">
             <span>✓ Marketplace Review Active (<code>ECOHELP-205418</code>)</span>
@@ -204,6 +206,36 @@
           <img src="./assets/highlight-3-offline-binder-1840x900.png" alt="6-artifact offline CPA Evidence Binder ZIP and WebCrypto Merkle proof verifier" width="1840" height="900" loading="lazy" />
           <figcaption class="showcase-cap"><strong>3. Offline 6-Artifact CPA Binder:</strong> Reproducible SHA-256 CPA sampling, RFC 8785 JCS, and an air-gapped WebCrypto verifier — zero Jira seats needed for external auditors.</figcaption>
         </figure>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Try Real Audit Artifacts (Zero Login Required)</h2>
+      <p class="muted" style="margin:0 0 14px;">Test every deterministic control, inspect a sealed release window, and verify Merkle inclusion proofs directly in your browser before installing.</p>
+      <div class="grid-3">
+        <div class="step-card">
+          <h3>Interactive Rule Playground</h3>
+          <p class="muted" style="margin:0 0 10px;">Run 10 adversarial SOC 2 CC8.1 scenarios live (self-approval, stale push, alias collision, AI agent, scope tamper, cherry-pick, 72h PIR).</p>
+          <a class="btn btn-sm btn-primary" href="./tools/change-control-playground/">Launch Playground →</a>
+        </div>
+        <div class="step-card">
+          <h3>Sealed CPA Evidence Binder</h3>
+          <p class="muted" style="margin:0 0 10px;">Inspect the 25-sample Merkle-verified binder, printable executive report, and downloadable 6-artifact PKZIP archive.</p>
+          <div class="btn-row" style="gap:6px;">
+            <a class="btn btn-sm" href="./samples/06-verify-binder-offline.html">Offline Verifier</a>
+            <a class="btn btn-sm" href="./samples/05-print-ready-audit-report.html">Executive Report</a>
+            <a class="btn btn-sm" href="./samples/GitChain-Binder-WIN-2026-Q4-PROD.zip" download>ZIP ↓</a>
+          </div>
+        </div>
+        <div class="step-card">
+          <h3>Open-Source Action &amp; Guides</h3>
+          <p class="muted" style="margin:0 0 10px;">Drop-in MIT GitHub Action (<code>Node 24</code>, zero deps) plus practical guides for CC8.1 IPE reconciliation &amp; Connect 2027 EoS.</p>
+          <div class="btn-row" style="gap:6px;">
+            <a class="btn btn-sm" href="https://github.com/drewbeedooo/gitchain-audit-action" target="_blank" rel="noopener">GitHub Action ↗</a>
+            <a class="btn btn-sm" href="./guides/soc2-cc8-1-jira-git-audit-guide/">CC8.1 Guide</a>
+            <a class="btn btn-sm" href="./guides/jira-connect-eos-2027-forge-migration/">Connect EoS</a>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -337,11 +369,15 @@
     <div class="footer-inner">
       <div><strong>GitChain Audit</strong> · Zero-Egress Change Ledger for Jira Cloud</div>
       <div class="footer-links">
+        <a href="./guides/soc2-cc8-1-jira-git-audit-guide/">CC8.1 Guide</a>
+        <a href="./guides/jira-connect-eos-2027-forge-migration/">Connect EoS Guide</a>
+        <a href="https://github.com/drewbeedooo/gitchain-audit-action" target="_blank" rel="noopener">GitHub Action ↗</a>
         <a href="./support/">Support</a>
         <a href="./security/">Security &amp; Trust</a>
         <a href="./legal/privacy/">Privacy Policy</a>
         <a href="./legal/terms/">Terms of Service</a>
         <a href="./llms.txt">llms.txt</a>
+        <a href="./feed.xml">Atom</a>
       </div>
     </div>
   </footer>

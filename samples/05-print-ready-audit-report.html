@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>GitChain Audit Report — WIN-2026-Q4-PROD</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #172B4D; background: #F7F8F9; margin: 0; padding: 32px; line-height: 1.5; }
+  .sheet { max-width: 980px; margin: 0 auto; background: #FFFFFF; border: 1px solid #DCDFE4; border-radius: 8px; padding: 36px; }
+  header { border-bottom: 2px solid #0C66E4; padding-bottom: 16px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  h1 { margin: 0 0 6px; font-size: 22px; }
+  h2 { font-size: 16px; margin: 28px 0 10px; border-bottom: 1px solid #DCDFE4; padding-bottom: 6px; }
+  .meta { color: #44546F; font-size: 13px; }
+  .pill { display: inline-block; background: #E9F2FF; color: #0055CC; font-weight: 600; font-size: 12px; padding: 4px 10px; border-radius: 4px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 18px 0; }
+  .kpi { background: #F7F8F9; border: 1px solid #DCDFE4; border-radius: 6px; padding: 12px 14px; }
+  .kpi .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: #626F86; }
+  .kpi .val { font-size: 20px; font-weight: 700; margin-top: 2px; }
+  .hash-box { background: #091E42; color: #DFE1E6; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; padding: 12px 14px; border-radius: 6px; overflow-wrap: anywhere; margin: 10px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #EBECF0; }
+  th { background: #F7F8F9; color: #44546F; font-weight: 600; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; background: #F1F2F4; padding: 1px 5px; border-radius: 3px; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 3px; }
+  .badge.pass { background: #DCFFF1; color: #216E4E; }
+  .badge.warn { background: #FFF7D6; color: #7F5F01; }
+  .badge.fail { background: #FFECEB; color: #AE2E24; }
+  .fail-text { color: #AE2E24; font-weight: 700; }
+  footer { margin-top: 28px; padding-top: 12px; border-top: 1px solid #DCDFE4; font-size: 12px; color: #626F86; }
+  @media print {
+    body { background: #FFFFFF; padding: 0; }
+    .sheet { border: none; padding: 0; }
+    .no-print { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="no-print" style="max-width:980px;margin:0 auto 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;">
+  <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
+    <a href="../" style="color:#0C66E4;font-weight:700;text-decoration:none;">← Back to GitChain Audit</a>
+    <a href="./06-verify-binder-offline.html" style="color:#44546F;font-weight:600;text-decoration:none;">Open Offline Verifier</a>
+    <a href="./GitChain-Binder-WIN-2026-Q4-PROD.zip" download style="color:#44546F;font-weight:600;text-decoration:none;">Download 6-Artifact ZIP</a>
+  </div>
+  <span style="color:#626F86;">Hosted sample report · WIN-2026-Q4-PROD</span>
+</div>
+<div class="sheet">
+  <header>
+    <div>
+      <h1>GitChain Audit — Executive Change Evidence Report</h1>
+      <div class="meta">Release Window: <strong>WIN-2026-Q4-PROD</strong> · Sealed: 2026-12-31T18:00:00.000Z · Zero-Egress Runs on Atlassian</div>
+    </div>
+    <div>
+      <span class="pill">SOC 2 CC8.1 · ISO 27001 A.8.32</span>
+      <div class="no-print" style="margin-top:8px;text-align:right;">
+        <button onclick="window.print()" style="background:#0C66E4;color:#fff;border:none;border-radius:4px;padding:6px 12px;font-weight:600;cursor:pointer;">Print / Save PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="kpi-grid">
+    <div class="kpi"><div class="label">Population Events</div><div class="val">32</div></div>
+    <div class="kpi"><div class="label">Compliant</div><div class="val" style="color:#216E4E">25</div></div>
+    <div class="kpi"><div class="label">Violations</div><div class="val" style="color:#AE2E24">6</div></div>
+    <div class="kpi"><div class="label">CPA Sample Drawn</div><div class="val" style="color:#0055CC">25</div></div>
+  </div>
+
+  <div class="hash-box">
+    <div><strong>Merkle Root (SHA-256, 0x00/0x01 domain-separated):</strong> 6bbfe531ed431f8ef743bb26a669b903fe081d0f664e724353b663e6b442eb31</div>
+    <div><strong>Window Signature (HMAC-SHA256):</strong> 732c898f992a103586c280e36571a6c912fcfd1d92690a0ef4a4f72913be0d32</div>
+    <div><strong>Auditor Seed:</strong> CPA-Q4-2026-SEED-4821 · <strong>Seq Range:</strong> 1..32</div>
+  </div>
+
+  <h2>1. Control Matrix Summary (CTRL-01 .. CTRL-07)</h2>
+  <table>
+    <thead><tr><th>Control</th><th>Title</th><th>Frameworks</th><th>Pass</th><th>Fail</th><th>Pending PIR</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>CTRL-01</strong></td>
+        <td>Authoritative Jira Issue Spine</td>
+        <td>SOC 2 CC8.1, ISO 27001 A.8.32</td>
+        <td>31</td>
+        <td class="fail-text">1</td>
+        <td>0</td>
+      </tr>
+
+      <tr>
+        <td><strong>CTRL-02</strong></td>
+        <td>Pre-Merge Causal Approval Timing</td>
+        <td>SOC 2 CC8.1, ISO 27001 A.8.32</td>
+        <td>31</td>
+        <td class="fail-text">1</td>
+        <td>0</td>
+      </tr>
+
+      <tr>
+        <td><strong>CTRL-03</strong></td>
+        <td>Post-Approval Scope Seal &amp; Rollback Plan</td>
+        <td>SOC 2 CC8.1</td>
+        <td>31</td>
+        <td class="fail-text">1</td>
+        <td>0</td>
+      </tr>
+
+      <tr>
+        <td><strong>CTRL-04</strong></td>
+        <td>Independent PR Review SoD &amp; Head SHA Freshness</td>
+        <td>SOC 2 CC8.1, ISO 27001 A.8.32</td>
+        <td>30</td>
+        <td class="fail-text">2</td>
+        <td>0</td>
+      </tr>
+
+      <tr>
+        <td><strong>CTRL-05</strong></td>
+        <td>Cross-System Business/CAB Approval SoD</td>
+        <td>SOC 2 CC8.1</td>
+        <td>31</td>
+        <td class="fail-text">1</td>
+        <td>0</td>
+      </tr>
+
+      <tr>
+        <td><strong>CTRL-06</strong></td>
+        <td>Release Artifact &amp; Cherry-Pick Tree-SHA Lineage</td>
+        <td>SOC 2 CC8.1, ISO 27001 A.8.32</td>
+        <td>32</td>
+        <td class="">0</td>
+        <td>0</td>
+      </tr>
+
+      <tr>
+        <td><strong>CTRL-07</strong></td>
+        <td>72h Emergency Break-Glass PIR SLA</td>
+        <td>SOC 2 CC8.1</td>
+        <td>31</td>
+        <td class="">0</td>
+        <td>1</td>
+      </tr></tbody>
+  </table>
+
+  <h2>2. Deterministic CPA Sample (25 of 32 events)</h2>
+  <table>
+    <thead><tr><th>Seq</th><th>Jira Key</th><th>Category</th><th>Commit SHA</th><th>Event Hash</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>#1</td>
+        <td><strong>PAY-401</strong></td>
+        <td>NORMAL</td>
+        <td><code>9a194b8df5</code></td>
+        <td><code>f75391573bbd47…</code></td>
+        <td><span class="badge pass">COMPLIANT</span></td>
+      </tr>
+
+      <tr>
+        <td>#2</td>
+        <td><strong>PAY-402</strong></td>
+        <td>STANDARD</td>
+        <td><code>46c740b96d</code></td>
+        <td><code>71a4ebe952bda8…</code></td>
+        <td><span class="badge pass">COMPLIANT</span></td>
+      </tr>
+
+      <tr>
+        <td>#3</td>
+        <td><strong>PAY-403</strong></td>
+        <td>NORMAL</td>
+        <td><code>0574d0463d</code></td>
+        <td><code>f75d8e548ddafb…</code></td>
+        <td><span class="badge pass">COMPLIANT</span></td>
+      </tr>
+
+      <tr>
+        <td>#4</td>
+        <td><strong>PAY-404</strong></td>
+        <td>NORMAL</td>
+        <td><code>923fb1e64d</code></td>
+        <td><code>9e0115697544a4…</code></td>
+        <td><span class="badge pass">COMPLIANT</span></td>
+      </tr>
+
+      <tr>
+        <td>#6</td>
+        <td><strong>PAY-406</strong></td>
+        <td>NORMAL</td>
+        <td><code>6cf3fa4d98</code></td>
+        <td><code>8153079e80b83d…</code></td>
+        <td><span class="badge pass">COMPLIANT</span></td>
+      </tr>
+
+      <tr>
+        <td>#7</td>
+        <td><strong>PAY-407</strong></td>
+        <td>STANDARD</td>
+        <td><code>c002832779</code></td>
+        <td><code>7430bde801d891…</code></td>
+        <td><span class="badge pass">COMPLIANT</span></td>
+      </tr>
+
+      <tr>
+        <td>#8</td>
+        <td><strong>PAY-408</strong></td>
+        <td>NORMAL</td>
+        <td><code>fbb7c34a1e</code></td>
+        <td><code>ea6a9957c01813…</code></td>
+        <td><span class="badge pass">COMPLIANT</span></td>
+      </tr>
+
+      <tr>
+        <td>#9</td>
+        <td><strong>PAY-409</strong></td>
+        <td>STANDARD</td>
+        <td><code>f1138320ab</code></td>
+        <td><code>4c4e9be8b759a1…</code></td>
+        <td><span class="badge pass">COMPLIANT</span></td>
+      </tr>
+
+      <tr>
+        <td>#10</td>
+        <td><strong>PAY-410</strong></td>
+        <td>NORMAL</td>
+        <td><code>9bcb071310</code></td>
+        <td><code>14b7e09f7a2843…</code></td>
+        <td><span class="badge pass">COMPLIANT</span></td>
+      </tr>
+
+      <tr>
+        <td>#11</td>
+        <td><strong>PAY-411</strong></td>
+        <td>STANDARD</td>
+        <td><code>cea4093286</code></td>
+        <td><code>2a8ec60c5f1d48…</code></td>
+        <td><span class="badge pass">COMPLIANT</span></td>
+      </tr>
+
+      <tr>
+        <td>#12</td>
+        <td><strong>PAY-412</strong></td>
+        <td>NORMAL</td>
+        <td><code>4bda03a29e</code></td>
+        <td><code>f3fb15c530cead…</code></td>
+        <td><span class="badge fail">VIOLATION_DETECTED</span></td>
+      </tr>
+
+      <tr>
+        <td>#13</td>
+        <td><strong>PAY-413</strong></td>
+        <td>NORMAL</td>
+        <td><code>2c587e9448</code></td>
+        <td><code>a7ea5081490dfe…</code></td>
+        <td><span class="badge pass">COMPLIANT</span></td>
+      </tr>
+
+      <tr>
+        <td>#14</td>
+        <td><strong>PAY-414</strong></td>
+        <td>NORMAL</td>
+        <td><code>85c2f6143f</code></td>
+        <td><code>b53cb72824e41d…</code></td>
+        <td><span class="badge pass">COMPLIANT</span></td>
+      </tr>
+
+      <tr>
+        <td>#15</td>
+        <td><strong>PAY-415</strong></td>
+        <td>STANDARD</td>
+        <td><code>3f4957b477</code></td>
+        <td><code>df6d1900038eed…</code></td>
+        <td><span class="badge pass">COMPLIANT</span></td>
+      </tr>
+
+      <tr>
+        <td>#17</td>
+        <td><strong>PAY-417</strong></td>
+        <td>NORMAL</td>
+        <td><code>8d7af4adba</code></td>
+        <td><code>6480781af34d41…</code></td>
+        <td><span class="badge pass">COMPLIANT</span></td>
+      </tr>
+
+      <tr>
+        <td>#18</td>
+        <td><strong>PAY-418</strong></td>
+        <td>NORMAL</td>
+        <td><code>66d7a6fe91</code></td>
+        <td><code>8e6c00f15ca8f7…</code></td>
+        <td><span class="badge pass">COMPLIANT</span></td>
+      </tr>
+
+      <tr>
+        <td>#19</td>
+        <td><strong>PAY-419</strong></td>
+        <td>NORMAL</td>
+        <td><code>484f8ac21d</code></td>
+        <td><code>bea24d022f8fdd…</code></td>
+        <td><span class="badge fail">VIOLATION_DETECTED</span></td>
+      </tr>
+
+      <tr>
+        <td>#20</td>
+        <td><strong>PAY-420</strong></td>
+        <td>NORMAL</td>
+        <td><code>ebe5aff992</code></td>
+        <td><code>23914629703118…</code></td>
+        <td><span class="badge pass">COMPLIANT</span></td>
+      </tr>
+
+      <tr>
+        <td>#21</td>
+        <td><strong>PAY-421</strong></td>
+        <td>STANDARD</td>
+        <td><code>c718c8af1f</code></td>
+        <td><code>8d8bd6550c4953…</code></td>
+        <td><span class="badge pass">COMPLIANT</span></td>
+      </tr>
+
+      <tr>
+        <td>#22</td>
+        <td><strong>PAY-422</strong></td>
+        <td>NORMAL</td>
+        <td><code>17fdbcbc38</code></td>
+        <td><code>6b546663ecf5a4…</code></td>
+        <td><span class="badge pass">COMPLIANT</span></td>
+      </tr>
+
+      <tr>
+        <td>#23</td>
+        <td><strong>PAY-423</strong></td>
+        <td>NORMAL</td>
+        <td><code>e01767e587</code></td>
+        <td><code>6b7022ece02cef…</code></td>
+        <td><span class="badge fail">VIOLATION_DETECTED</span></td>
+      </tr>
+
+      <tr>
+        <td>#24</td>
+        <td><strong>PAY-424</strong></td>
+        <td>STANDARD</td>
+        <td><code>ca91462b68</code></td>
+        <td><code>9e43d060199897…</code></td>
+        <td><span class="badge pass">COMPLIANT</span></td>
+      </tr>
+
+      <tr>
+        <td>#25</td>
+        <td><strong>PAY-425</strong></td>
+        <td>STANDARD</td>
+        <td><code>32793f5576</code></td>
+        <td><code>34b39a74eeb024…</code></td>
+        <td><span class="badge pass">COMPLIANT</span></td>
+      </tr>
+
+      <tr>
+        <td>#30</td>
+        <td><strong>PAY-429</strong></td>
+        <td>EMERGENCY</td>
+        <td><code>91b6008368</code></td>
+        <td><code>da011ef8c205fd…</code></td>
+        <td><span class="badge pass">COMPLIANT</span></td>
+      </tr>
+
+      <tr>
+        <td>#32</td>
+        <td><strong>PAY-431</strong></td>
+        <td>EMERGENCY</td>
+        <td><code>6bfd18d115</code></td>
+        <td><code>6dbe46215ca5b7…</code></td>
+        <td><span class="badge warn">PENDING_72H_PIR</span></td>
+      </tr></tbody>
+  </table>
+
+  <h2>3. Exceptions &amp; Emergency Break-Glass Log (8 entries)</h2>
+  <table>
+    <thead><tr><th>Seq</th><th>Jira Key</th><th>Event Type</th><th>Control Exceptions</th><th>Ingested (UTC)</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>#12</td>
+        <td><strong>PAY-412</strong></td>
+        <td>CHANGE_DEPLOYED</td>
+        <td>CTRL-04: FAIL</td>
+        <td>2026-11-08T19:15:00.000Z</td>
+      </tr>
+
+      <tr>
+        <td>#19</td>
+        <td><strong>PAY-419</strong></td>
+        <td>CHANGE_DEPLOYED</td>
+        <td>CTRL-05: FAIL</td>
+        <td>2026-11-18T17:10:00.000Z</td>
+      </tr>
+
+      <tr>
+        <td>#23</td>
+        <td><strong>PAY-423</strong></td>
+        <td>CHANGE_DEPLOYED</td>
+        <td>CTRL-03: FAIL</td>
+        <td>2026-11-26T20:05:00.000Z</td>
+      </tr>
+
+      <tr>
+        <td>#28</td>
+        <td><strong>MARS-999</strong></td>
+        <td>CHANGE_DEPLOYED</td>
+        <td>CTRL-01: FAIL</td>
+        <td>2026-12-09T09:12:00.000Z</td>
+      </tr>
+
+      <tr>
+        <td>#29</td>
+        <td><strong>PAY-427</strong></td>
+        <td>CHANGE_DEPLOYED</td>
+        <td>CTRL-02: FAIL</td>
+        <td>2026-12-14T16:12:00.000Z</td>
+      </tr>
+
+      <tr>
+        <td>#30</td>
+        <td><strong>PAY-429</strong></td>
+        <td>CHANGE_DEPLOYED</td>
+        <td>EMERGENCY</td>
+        <td>2026-12-19T18:10:00.000Z</td>
+      </tr>
+
+      <tr>
+        <td>#31</td>
+        <td><strong>PAY-430</strong></td>
+        <td>CHANGE_DEPLOYED</td>
+        <td>CTRL-04: FAIL</td>
+        <td>2026-12-23T11:20:00.000Z</td>
+      </tr>
+
+      <tr>
+        <td>#32</td>
+        <td><strong>PAY-431</strong></td>
+        <td>CHANGE_DEPLOYED</td>
+        <td>CTRL-07: PENDING_PIR</td>
+        <td>2026-12-28T20:01:00.000Z</td>
+      </tr></tbody>
+  </table>
+
+  <footer>
+    Generated deterministically by GitChain Audit using RFC 8785 JCS + SHA-256 hash chaining + domain-separated binary Merkle trees. Zero external egress, zero LLM involvement in compliance verdicts. Verify cryptographic proofs offline using <code>06-verify-binder-offline.html</code>.
+  </footer>
+</div>
+</body>
+</html>

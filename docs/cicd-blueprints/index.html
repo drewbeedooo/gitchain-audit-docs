@@ -44,12 +44,13 @@
     <div class="nav-inner">
       <a class="brand" href="../../"><img class="brand-logo" src="../../assets/logo-144.png" alt="GitChain Audit" width="28" height="28" /><span>GitChain Audit</span></a>
       <div class="nav-links">
-        <a href="../../tools/soc2-cc8-1-sample-exception-calculator/">CC8.1 Calculator</a>
-        <a href="../../tools/jira-connect-eos-egress-checker/">Connect EoS Checker</a>
-        <a class="active" href="./">CI/CD Blueprints</a>
-        <a href="../../security/">Security &amp; Trust</a>
+        <a href="../../tools/change-control-playground/">Playground</a>
+        <a href="../../tools/soc2-cc8-1-sample-exception-calculator/">CC8.1 Calc</a>
+        <a href="../../tools/jira-connect-eos-egress-checker/">Connect EoS</a>
+        <a class="active" href="./">CI/CD</a>
+        <a href="../../guides/soc2-cc8-1-jira-git-audit-guide/">Guides</a>
+        <a href="../../security/">Security</a>
         <a href="../../support/">Support</a>
-        <a href="../../samples/06-verify-binder-offline.html">Sample Verifier</a>
       </div>
     </div>
   </nav>
@@ -81,8 +82,38 @@
         </div>
       </div>
       <div class="btn-row" style="margin-top:14px;">
-        <a class="btn btn-primary" href="./webhook-payload.schema.json" download>Download JSON Schema (<code>webhook-payload.schema.json</code>)</a>
-        <a class="btn" href="../../support/">All 6 HTTP Status Codes &amp; Troubleshooting</a>
+        <a class="btn btn-primary" href="https://github.com/drewbeedooo/gitchain-audit-action" target="_blank" rel="noopener">Open-Source GitHub Action (MIT) ↗</a>
+        <a class="btn" href="./webhook-payload.schema.json" download>Download <code>webhook-payload.schema.json</code></a>
+        <a class="btn" href="../../support/">All 6 HTTP Status Codes</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="pill pill-ok" style="margin-bottom:8px;">Recommended · Zero Glue Code</span>
+      <h2>Drop-In GitHub Action (<code>drewbeedooo/gitchain-audit-action@v1</code>)</h2>
+      <p class="muted" style="margin:0 0 10px;">
+        Zero-dependency Node.js 24 MIT action that extracts <code>commitSha</code>, <code>gitTreeSha</code>, Jira key, PR metadata, and latest review approval inside your runner, signs with timestamped HMAC-SHA256, and retries on <code>503</code>.
+      </p>
+      <div class="code-wrap">
+        <button class="copy-btn" type="button" data-copy="action-dropin">Copy</button>
+        <div class="code" id="action-dropin">name: Emit Signed GitChain Evidence
+on:
+  push:
+    branches: [main]
+jobs:
+  emit:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }
+      - uses: drewbeedooo/gitchain-audit-action@v1
+        with:
+          webtrigger-url: ${{ secrets.GITCHAIN_WEBTRIGGER_URL }}
+          webhook-secret: ${{ secrets.GITCHAIN_WEBHOOK_SECRET }}
+          window-id: WIN-2026-Q4-PROD</div>
       </div>
     </div>
 
@@ -238,6 +269,7 @@ jobs:
 
     <div class="card">
       <h2>2. GitLab CI (Merge Trains)</h2>
+      <p class="muted" style="margin:0 0 8px;">Run <code>src/emit.mjs</code> from <a href="https://github.com/drewbeedooo/gitchain-audit-action" target="_blank" rel="noopener">gitchain-audit-action</a> directly with Node.js 24 — zero <code>npm install</code> needed.</p>
       <div class="code-wrap">
         <button class="copy-btn" type="button" data-copy="gl-yml">Copy</button>
         <div class="code" id="gl-yml">emit_gitchain_evidence:
@@ -246,10 +278,8 @@ jobs:
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
   script:
-    - export COMMIT_SHA="$CI_COMMIT_SHA"
-    - export TREE_SHA="$(git rev-parse HEAD^{tree})"
-    - export DELIVERY_ID="gl-${CI_PIPELINE_ID}-${CI_COMMIT_SHA:0:8}"
-    - node scripts/emit-gitchain.mjs gitchain-payload.json</div>
+    - curl -fsSL https://raw.githubusercontent.com/drewbeedooo/gitchain-audit-action/v1.0.0/src/emit.mjs -o emit.mjs
+    - node emit.mjs</div>
       </div>
     </div>
 
@@ -264,10 +294,8 @@ jobs:
           name: Emit Signed GitChain Evidence
           image: node:24-alpine
           script:
-            - export COMMIT_SHA="$BITBUCKET_COMMIT"
-            - export TREE_SHA="$(git rev-parse HEAD^{tree})"
-            - export DELIVERY_ID="bb-${BITBUCKET_BUILD_NUMBER}-${BITBUCKET_COMMIT:0:8}"
-            - node scripts/emit-gitchain.mjs gitchain-payload.json</div>
+            - curl -fsSL https://raw.githubusercontent.com/drewbeedooo/gitchain-audit-action/v1.0.0/src/emit.mjs -o emit.mjs
+            - node emit.mjs</div>
       </div>
     </div>
 
@@ -279,13 +307,12 @@ jobs:
   - task: NodeTool@0
     inputs: { versionSpec: '24.x' }
   - script: |
-      export COMMIT_SHA="$BUILD_SOURCEVERSION"
-      export TREE_SHA="$(git rev-parse HEAD^{tree})"
-      export DELIVERY_ID="ado-${BUILD_BUILDID}-$(echo $BUILD_SOURCEVERSION | cut -c1-8)"
-      node scripts/emit-gitchain.mjs gitchain-payload.json
+      curl -fsSL https://raw.githubusercontent.com/drewbeedooo/gitchain-audit-action/v1.0.0/src/emit.mjs -o emit.mjs
+      node emit.mjs
     env:
       GITCHAIN_WEBTRIGGER_URL: $(GITCHAIN_WEBTRIGGER_URL)
-      GITCHAIN_WEBHOOK_SECRET: $(GITCHAIN_WEBHOOK_SECRET)</div>
+      GITCHAIN_WEBHOOK_SECRET: $(GITCHAIN_WEBHOOK_SECRET)
+      GITCHAIN_WINDOW_ID: WIN-2026-Q4-PROD</div>
       </div>
     </div>
   </main>

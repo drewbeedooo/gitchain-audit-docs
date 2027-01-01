@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Jira Connect End of Support (Jan 31, 2027): Zero-Egress Forge Audit Checklist — GitChain Audit</title>
+  <meta name="description" content="Step-by-step migration and security-review checklist for regulated Jira Cloud teams moving off legacy Atlassian Connect add-ons to zero-egress Runs on Atlassian Forge apps before January 31, 2027." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://gitchainaudit.com/guides/jira-connect-eos-2027-forge-migration/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="GitChain Audit" />
+  <meta property="og:title" content="Jira Connect EoS (Jan 31, 2027): Zero-Egress Forge Audit Checklist" />
+  <meta property="og:description" content="Pre-screen any Jira app's manifest.yml or atlassian-connect.json for Runs on Atlassian eligibility, outbound egress domains, dynamic webtriggers, and minimal scopes." />
+  <meta property="og:url" content="https://gitchainaudit.com/guides/jira-connect-eos-2027-forge-migration/" />
+  <meta property="og:image" content="https://gitchainaudit.com/assets/highlight-1-zero-egress-1840x900.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" href="../../assets/logo-144.png" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "Jira Connect End of Support (Jan 31, 2027): Zero-Egress Forge Audit Checklist",
+        "description": "Pre-procurement security review checklist for Jira Cloud administrators migrating from legacy Connect descriptors to zero-egress Runs on Atlassian Forge apps.",
+        "url": "https://gitchainaudit.com/guides/jira-connect-eos-2027-forge-migration/",
+        "author": { "@type": "Organization", "name": "GitChain Audit", "url": "https://gitchainaudit.com/" },
+        "datePublished": "2026-12-31",
+        "dateModified": "2026-12-31"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "When does Atlassian Connect reach End of Support?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Atlassian Connect reaches End of Support on January 31, 2027. Regulated organizations should audit all installed Connect add-ons for vendor-hosted data egress and migrate to Forge or Runs on Atlassian apps before that deadline."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What makes a Forge app eligible for Runs on Atlassian?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A Forge app qualifies for Runs on Atlassian when it declares zero remotes, zero connectModules, zero external OAuth providers, zero permissions.external egress domains, and static webtrigger responses only — ensuring customer data stays inside Atlassian Cloud."
+            }
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "GitChain Audit", "item": "https://gitchainaudit.com/" },
+          { "@type": "ListItem", "position": 2, "name": "Jira Connect EoS 2027 Forge Migration Guide", "item": "https://gitchainaudit.com/guides/jira-connect-eos-2027-forge-migration/" }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="../../"><img class="brand-logo" src="../../assets/logo-144.png" alt="GitChain Audit" width="28" height="28" /><span>GitChain Audit</span></a>
+      <div class="nav-links">
+        <a href="../../tools/change-control-playground/">Playground</a>
+        <a href="../../tools/soc2-cc8-1-sample-exception-calculator/">CC8.1 Calc</a>
+        <a href="../../tools/jira-connect-eos-egress-checker/">Connect EoS</a>
+        <a href="../../docs/cicd-blueprints/">CI/CD</a>
+        <a class="active" href="./">Guides</a>
+        <a href="../../security/">Security</a>
+        <a href="../../support/">Support</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap-narrow">
+    <span class="pill pill-warn">Connect End of Support: January 31, 2027</span>
+    <h1 style="margin:10px 0 8px;">Jira Connect EoS (Jan 31, 2027): Zero-Egress Forge Audit Checklist</h1>
+    <p class="muted" style="margin:0 0 20px;">Updated December 31, 2026 · Related guide: <a href="../soc2-cc8-1-jira-git-audit-guide/">SOC 2 CC8.1 Jira + Git Audit Guide &rarr;</a></p>
+
+    <div class="card">
+      <h2>Why Connect EoS Matters for Compliance &amp; InfoSec Teams</h2>
+      <p>
+        Legacy Atlassian Connect apps host their own external servers (via <code>baseUrl</code>), adding a new third-party subprocessor,
+        data-residency exception, and vendor security questionnaire to every Jira Cloud installation. With Connect reaching
+        <strong>End of Support on January 31, 2027</strong>, security teams are using renewal cycles to replace egress-heavy Connect
+        apps with native <strong>Runs on Atlassian (RoA)</strong> Forge apps.
+      </p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="../../tools/jira-connect-eos-egress-checker/">Paste Any Descriptor in Free EoS Checker →</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>6-Point Pre-Procurement Zero-Egress Checklist</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Check</th><th>Pass Criteria (RoA Safe)</th><th>Red Flag</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1. Hosting Architecture</strong></td><td>100% Forge (<code>nodejs24.x</code>)</td><td><code>atlassian-connect.json</code> <code>baseUrl</code> or Forge <code>remotes:</code></td></tr>
+            <tr><td><strong>2. Outbound Egress</strong></td><td>Zero <code>permissions.external</code> entries</td><td><code>fetch.backend</code>, <code>fetch.frontend</code>, or analytics domains</td></tr>
+            <tr><td><strong>3. External Auth / Modules</strong></td><td>Zero <code>providers:</code> or <code>connectModules:</code></td><td>OAuth bridges pulling Jira data off-platform</td></tr>
+            <tr><td><strong>4. Web Trigger Responses</strong></td><td><code>response.type: static</code> only</td><td><code>response.type: dynamic</code> returning runtime data externally</td></tr>
+            <tr><td><strong>5. Jira OAuth Scopes</strong></td><td>Strictly read-only (<code>read:jira-work</code>, <code>read:jira-user</code>) + <code>storage:app</code></td><td><code>write:jira-work</code> or <code>manage:jira-configuration</code></td></tr>
+            <tr><td><strong>6. Vendor Exit Continuity</strong></td><td>Self-verifying offline exports (e.g., WebCrypto HTML + JCS JSON)</td><td>Proprietary locked portal / screenshots only</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>How Fast Is InfoSec Approval for a Zero-Egress App?</h2>
+      <p>
+        When an app declares zero external domains and zero subprocessors outside Atlassian Cloud, it inherits Atlassian&rsquo;s own
+        SOC 2 / ISO 27001 hosting, Data Residency pinning (US, EU, DE, UK, AU, CA, JP, SG, KR, IN, CH), and Forge DPA — reducing
+        vendor security reviews from weeks to minutes.
+      </p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="../../security/">View GitChain Audit Trust Center</a>
+        <a class="btn" href="https://marketplace.atlassian.com/apps/3606837506" target="_blank" rel="noopener">Atlassian Marketplace Listing ↗</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div><strong>GitChain Audit</strong> · Zero-Egress Change Ledger for Jira Cloud</div>
+      <div class="footer-links">
+        <a href="../soc2-cc8-1-jira-git-audit-guide/">CC8.1 Guide</a>
+        <a href="./">Connect EoS Guide</a>
+        <a href="../../support/">Support</a>
+        <a href="../../security/">Security &amp; Trust</a>
+        <a href="../../legal/privacy/">Privacy Policy</a>
+        <a href="../../legal/terms/">Terms of Service</a>
+        <a href="../../llms.txt">llms.txt</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

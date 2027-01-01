@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SOC 2 CC8.1 &amp; ISO 27001 A.8.32 Jira + Git Audit Guide (2027) — GitChain Audit</title>
+  <meta name="description" content="Practical CPA-ready guide to passing SOC 2 Type II CC8.1 and ISO 27001:2022 Annex A.8.32 change-management audits with Jira Cloud and Git: 6 forensic gaps, gitTreeSha cherry-pick lineage, and a 5-step IPE completeness reconciliation checklist." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://gitchainaudit.com/guides/soc2-cc8-1-jira-git-audit-guide/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="GitChain Audit" />
+  <meta property="og:title" content="SOC 2 CC8.1 &amp; ISO 27001 A.8.32 Jira + Git Audit Guide (2027)" />
+  <meta property="og:description" content="Eliminate change-control sampling exceptions caused by stale pushes, alias collisions, AI coding agents, and cherry-picks — plus a 5-step IPE completeness reconciliation procedure." />
+  <meta property="og:url" content="https://gitchainaudit.com/guides/soc2-cc8-1-jira-git-audit-guide/" />
+  <meta property="og:image" content="https://gitchainaudit.com/assets/highlight-3-offline-binder-1840x900.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" href="../../assets/logo-144.png" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "SOC 2 CC8.1 & ISO 27001 A.8.32 Jira + Git Audit Guide (2027)",
+        "description": "How engineering and compliance teams close the six forensic change-management gaps and satisfy CPA IPE completeness testing inside Jira Cloud.",
+        "url": "https://gitchainaudit.com/guides/soc2-cc8-1-jira-git-audit-guide/",
+        "author": { "@type": "Organization", "name": "GitChain Audit", "url": "https://gitchainaudit.com/" },
+        "datePublished": "2026-12-31",
+        "dateModified": "2026-12-31"
+      },
+      {
+        "@type": "HowTo",
+        "name": "5-Step IPE Completeness Reconciliation for Jira + Git Change Audits",
+        "step": [
+          { "@type": "HowToStep", "name": "Export protected-branch merge history", "text": "Pull total production branch merges from GitHub, GitLab, Bitbucket, or Azure DevOps for the audit period (e.g., 500 merges)." },
+          { "@type": "HowToStep", "name": "Export CI/CD production deployment logs", "text": "Pull successful production deployment run IDs and commit SHAs from your CI/CD system." },
+          { "@type": "HowToStep", "name": "Cross-check sealed ledger eventCount", "text": "Compare the sealed GitChain Audit manifest eventCount against total production deployments; investigate any gap." },
+          { "@type": "HowToStep", "name": "Spot-check Jira JQL change tickets", "text": "Verify every emergency break-glass ticket and normal change ticket links cleanly to a tenant-verified issue key." },
+          { "@type": "HowToStep", "name": "Verify Merkle root and Fisher-Yates seed offline", "text": "Open 06-verify-binder-offline.html offline to confirm payload hashes, Merkle inclusion proofs, and reproducible sampling." }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why do teams with Vanta, Drata, or Secureframe still get CC8.1 audit exceptions?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "General GRC platforms typically check whether a PR mentions a Jira ticket and received an approval. They frequently miss post-approval pushes to the same PR, cross-system Jira/Git email alias collisions, unsupervised AI agent commits, post-CAB scope edits, and cherry-picked hotfixes whose commit SHA changed."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does gitTreeSha prevent false exceptions on squash merges and cherry-picks?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A Git commit SHA changes whenever you rebase, squash-merge, or cherry-pick a change onto a release branch, even when the exact file tree is identical. Comparing gitTreeSha (git rev-parse HEAD^{tree}) proves byte-for-byte code equivalence deterministically without manual Git log archaeology."
+            }
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "GitChain Audit", "item": "https://gitchainaudit.com/" },
+          { "@type": "ListItem", "position": 2, "name": "SOC 2 CC8.1 Jira + Git Audit Guide", "item": "https://gitchainaudit.com/guides/soc2-cc8-1-jira-git-audit-guide/" }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="../../"><img class="brand-logo" src="../../assets/logo-144.png" alt="GitChain Audit" width="28" height="28" /><span>GitChain Audit</span></a>
+      <div class="nav-links">
+        <a href="../../tools/change-control-playground/">Playground</a>
+        <a href="../../tools/soc2-cc8-1-sample-exception-calculator/">CC8.1 Calc</a>
+        <a href="../../tools/jira-connect-eos-egress-checker/">Connect EoS</a>
+        <a href="../../docs/cicd-blueprints/">CI/CD</a>
+        <a class="active" href="./">Guides</a>
+        <a href="../../security/">Security</a>
+        <a href="../../support/">Support</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap-narrow">
+    <span class="pill pill-info">Evergreen Compliance Guide · SOC 2 CC8.1 &amp; ISO 27001 A.8.32</span>
+    <h1 style="margin:10px 0 8px;">SOC 2 CC8.1 &amp; ISO 27001 A.8.32 Jira + Git Audit Guide (2027)</h1>
+    <p class="muted" style="margin:0 0 20px;">Updated December 31, 2026 · Related guide: <a href="../jira-connect-eos-2027-forge-migration/">Jira Connect Jan 31, 2027 EoS Checklist &rarr;</a></p>
+
+    <div class="card">
+      <h2>Why Shallow Ticket-to-PR Checks Fail CPA Sampling</h2>
+      <p>
+        Even teams running full GRC platforms (Vanta, Drata, Secureframe, Sprinto, or AuditBoard) routinely receive
+        qualified exceptions during SOC 2 Type II fieldwork on <strong>CC8.1</strong> and ISO/IEC 27001:2022 <strong>Annex A.8.32</strong>.
+        Under hypergeometric sampling, just <strong>15 unlinked or SoD-failing changes out of 500 merges</strong> gives a CPA auditor a
+        <strong>54.2% chance</strong> of pulling at least one exception in a 25-change sample — and <strong>71.9%</strong> in a 40-change sample.
+        <a href="../../tools/soc2-cc8-1-sample-exception-calculator/">Model your exact exception risk &rarr;</a>
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Forensic Gap</th><th>Why Auditors Flag It</th><th>Deterministic Rule</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1. Orphaned Hotfixes &amp; Typos</strong></td><td>Commit cites <code>MARS-999</code> or no Jira ticket; ticket does not exist in tenant.</td><td><code>CTRL-01</code></td></tr>
+            <tr><td><strong>2. Retroactive Approvals</strong></td><td>Ticket created or CAB-approved minutes after <code>prMergedAtUtc</code>.</td><td><code>CTRL-02</code></td></tr>
+            <tr><td><strong>3. Post-CAB Scope Tampering</strong></td><td>Description or rollback plan edited after approval without re-approval.</td><td><code>CTRL-03</code></td></tr>
+            <tr><td><strong>4. Stale Pushes &amp; AI Agents</strong></td><td>New commit pushed after PR approval, review timestamped post-merge, or unsupervised AI merge.</td><td><code>CTRL-04</code></td></tr>
+            <tr><td><strong>5. Cross-System Alias Collisions</strong></td><td><code>maya@company.com</code> approves Jira while <code>mchen-dev</code> merges Git PR.</td><td><code>CTRL-05</code></td></tr>
+            <tr><td><strong>6. Cherry-Pick SHA Drift</strong></td><td>Squash merge or hotfix backport changes <code>commitSha</code> while preserving code content.</td><td><code>CTRL-06</code> (<code>gitTreeSha</code>)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="btn-row" style="margin-top:14px;">
+        <a class="btn btn-primary" href="../../tools/change-control-playground/">Test All 6 Gaps in Live Playground →</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>How <code>gitTreeSha</code> Fixes Squash Merges &amp; Cherry-Picks</h2>
+      <p>
+        Auditors often ask why a production commit SHA doesn&rsquo;t match the approved PR head SHA. With squash merges, rebases,
+        and release-branch cherry-picks, Git generates a new commit SHA every time — even when the exact file contents are identical.
+      </p>
+      <p style="margin-bottom:0;">
+        Capturing <code>git rev-parse HEAD^{tree}</code> at both approval and deploy gives you a cryptographic proof of byte-for-byte
+        code equivalence: if <code>deployedGitTreeSha === approvedPrTreeSha</code>, the deployed code tree matches what the human reviewer
+        approved — deterministically, with zero manual Git log archaeology.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>5-Step IPE Completeness Reconciliation Procedure</h2>
+      <p class="muted" style="margin:0 0 12px;">
+        Because webhook-based ledgers are push-based, CPAs evaluate <strong>Information Produced by the Entity (IPE)</strong> completeness.
+        Run this 10-minute reconciliation before sealing each quarterly or annual audit window:
+      </p>
+      <ol style="margin:0;padding-left:20px;">
+        <li style="margin-bottom:8px;"><strong>Export protected-branch merge history:</strong> Pull total merges into <code>main</code> / <code>release/*</code> from GitHub, GitLab, Bitbucket, or Azure DevOps for your window dates.</li>
+        <li style="margin-bottom:8px;"><strong>Export CI/CD production deployment logs:</strong> List all successful production deployment run IDs, timestamps, and commit SHAs.</li>
+        <li style="margin-bottom:8px;"><strong>Reconcile against <code>eventCount</code>:</strong> Compare your sealed GitChain Audit manifest <code>eventCount</code> against total production deployments. Investigate any missing run ID (e.g., manual deploy bypassing CI).</li>
+        <li style="margin-bottom:8px;"><strong>Cross-check Jira JQL change tickets:</strong> Confirm all <code>EMERGENCY</code> break-glass tickets carry an independent PIR approval (<code>pirApprover !== author &amp;&amp; pirApprover !== deployer</code>) within 72 hours.</li>
+        <li><strong>Verify Merkle root &amp; seed offline:</strong> Open <code>06-verify-binder-offline.html</code> with zero network access and confirm RFC 8785 JCS hashes, Merkle proofs, and Fisher-Yates seed reproducibility all report <strong>VERIFIED</strong>.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>Explore Real Audit Evidence Artifacts</h2>
+      <p class="muted" style="margin:0 0 12px;">See exactly what your external CPA receives — zero paid Jira seats required.</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="../../samples/06-verify-binder-offline.html">Open Offline Verifier</a>
+        <a class="btn" href="../../samples/05-print-ready-audit-report.html">Executive Audit Report</a>
+        <a class="btn" href="../../samples/GitChain-Binder-WIN-2026-Q4-PROD.zip" download>Download 6-Artifact ZIP</a>
+        <a class="btn" href="../../docs/cicd-blueprints/">Drop-In GitHub Action</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div><strong>GitChain Audit</strong> · Zero-Egress Change Ledger for Jira Cloud</div>
+      <div class="footer-links">
+        <a href="./">CC8.1 Guide</a>
+        <a href="../jira-connect-eos-2027-forge-migration/">Connect EoS Guide</a>
+        <a href="../../support/">Support</a>
+        <a href="../../security/">Security &amp; Trust</a>
+        <a href="../../legal/privacy/">Privacy Policy</a>
+        <a href="../../legal/terms/">Terms of Service</a>
+        <a href="../../llms.txt">llms.txt</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
