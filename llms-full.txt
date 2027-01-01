@@ -1,0 +1,81 @@
+# GitChain Audit — Full Knowledge Base (`llms-full.txt`)
+
+Last Updated: 2026-12-31
+Website: https://gitchainaudit.com/
+Marketplace App ID: `3606837506` (Key: `com.gitchainaudit.jira.change-audit-ledger`, Version `2.1.0`, Build `2001000`, status: submitted / pending approval under `ECOHELP-205418`)
+Partner / Vendor Name: GitChain Audit (Partner ID `131378901`)
+Support Email: `support@gitchainaudit.com` (`Mon–Fri 9:00 AM–5:00 PM PST`, target initial response within 2 business days)
+Security Email: `security@gitchainaudit.com` (target initial response within 24 hours for critical reports)
+
+## 1. What Is GitChain Audit?
+GitChain Audit is a **100% zero-egress, Runs on Atlassian** pure Forge app for **Jira Cloud** (`nodejs24.x`, `arm64`). It links every Jira CAB approval to its Git commit, `gitTreeSha` release lineage, independent human PR review, and HMAC-SHA256–verified CI/CD deployment inside an immutable, hash-chained audit ledger stored exclusively in Atlassian Forge Custom Entities and Forge Object Store.
+
+**Category positioning:** GitChain Audit is a **deep, specialized SOC 2 Type II (CC8.1) and ISO/IEC 27001:2022 (Annex A.8.32) change-control evidence layer**. It is **not** a replacement for full-suite GRC platforms (such as Vanta, Drata, Secureframe, or Sprinto) that cover MDM, policies, background checks, or vendor risk. Teams either pair GitChain Audit with a GRC suite to eliminate shallow ticket-to-PR sampling exceptions or use it standalone to pass CC8.1 / A.8.32 change audits without external subprocessors.
+
+## 2. Zero-Egress Runs on Atlassian Architecture
+- **No external servers or databases.** Runs 100% on Atlassian Forge.
+- **Zero outbound network egress:** No `remotes`, no `connectModules`, no `providers`, and no `permissions.external` entries in `manifest.yml`.
+- **Minimal OAuth scopes:** Read-only Jira scopes (`read:jira-work`, `read:jira-user`) plus isolated app storage (`storage:app`). Zero Jira write or admin mutation scopes.
+- **Static Web Triggers only:** `response.type: static` declaring exactly 6 static JSON outputs:
+  - `202 {"status":"accepted"}` (`accepted`)
+  - `200 {"status":"duplicate_delivery_ignored"}` (`duplicate-ignored`)
+  - `401 {"error":"invalid_hmac_or_timestamp"}` (`unauthorized`)
+  - `402 {"error":"active_marketplace_license_required"}` (`unlicensed`)
+  - `422 {"error":"schema_validation_failed"}` (`invalid-payload`)
+  - `503 {"error":"ledger_contention_retry"}` (`conflict-retry`)
+- **Authentication & Replay Protection:** Inbound CI/CD webhooks verify `X-GitChain-Signature` (`sha256=<hex>`) HMAC-SHA256 over `${X-GitChain-Timestamp}.${rawBody}` using `node:crypto` `timingSafeEqual`, reject timestamp skew >300s, and deduplicate replays via 7-day KVS TTL keys.
+- **Deterministic Compliance Engine:** All rules in `src/core/` are pure deterministic TypeScript — zero `@forge/llm`, zero external AI APIs, zero `fetch()`, zero `Math.random()`, zero unseeded `Date.now()`.
+- **Data Minimization:** Identity mappings store one-way SHA-256 digests (`emailSha256`) rather than raw email addresses. Secrets live strictly in `kvs.setSecret` (requiring Jira `ADMINISTER` check via `asUser()`). Raw webhook bodies, secrets, and PII are never logged.
+- **Data Residency:** Inherits Atlassian Forge Data Residency regions automatically (US, EU, Germany, UK, Australia, Canada, Japan, Singapore, South Korea, India, Switzerland).
+
+## 3. Deterministic Control Matrix (`CTRL-01` through `CTRL-07`)
+- **`CTRL-01` — Authoritative Jira Issue Spine** (`SOC 2 CC8.1`, `ISO 27001 A.8.32`): `linkedJiraIssueIds.length >= 1 && tenantIssueVerified === true`. Catches orphaned hotfixes and typo Jira keys.
+- **`CTRL-02` — Pre-Merge Causal Approval Timing** (`SOC 2 CC8.1`, `ISO 27001 A.8.32`): `changeCategory === 'EMERGENCY' || (created <= approved < prMerged <= deployed)` in UTC. Catches retroactive approvals.
+- **`CTRL-03` — Post-Approval Scope Seal & Rollback Plan** (`SOC 2 CC8.1`): `approvedScopeSealHash === currentScopeSealHashAtDeploy && rollbackPlan.length > 0`. Catches post-CAB ticket scope tampering and missing rollback plans.
+- **`CTRL-04` — Independent PR Review SoD & Head SHA Freshness** (`SOC 2 CC8.1`, `ISO 27001 A.8.32`): `reviewState === 'APPROVED' && reviewer !== author && reviewer=HUMAN && author!=='UNSUPERVISED_AGENT' && reviewedHeadSha === prHeadShaAtMerge`. Catches self-reviews, stale reviews after post-approval pushes, and unsupervised AI coding agent merges.
+- **`CTRL-05` — Cross-System Business/CAB Approval SoD** (`SOC 2 CC8.1`): `approver=HUMAN && approverCanonicalId !== authorCanonicalId && approverCanonicalId !== deployerCanonicalId`. Catches Jira/Git alias collisions using canonical identity maps.
+- **`CTRL-06` — Release Artifact & Cherry-Pick Tree-SHA Lineage** (`SOC 2 CC8.1`, `ISO 27001 A.8.32`): `deployedCommitSha === prMergeSha || deployedGitTreeSha === approvedPrTreeSha || verifiedCherryPickInLedger(sourceSha)`. Handles squash merges and cherry-picked backports deterministically.
+- **`CTRL-07` — 72h Emergency Break-Glass PIR SLA** (`SOC 2 CC8.1`): `category !== 'EMERGENCY' || (pirApprovedUtc <= deployedAtUtc + 72h && pirApprover !== deployer)`. Monitored by an hourly Forge scheduled watchdog.
+
+Verdict statuses: `COMPLIANT`, `VIOLATION_DETECTED`, `PENDING_72H_PIR`, `AWAITING_DEPLOY`.
+
+## 4. 6-Artifact Offline CPA Evidence Binder (`WIN-XXXX.zip`)
+Sealed release windows export a deterministic STORE PKZIP containing:
+1. `01-window-manifest.jcs.json` — RFC 8785 JCS window seal, `genesisHash`, `merkleRoot`, `signatureHmac`, `auditorSeed`.
+2. `02-sampled-changes.jcs.json` — Reproducible SHA-256 counter-mode Fisher-Yates CPA sample (`seed = SHA-256(merkleRoot:auditorSeed)`) plus O(log N) Merkle inclusion proofs (`0x00` leaf / `0x01` internal domain separation).
+3. `03-exceptions-and-pir-log.jcs.json` — Complete log of `VIOLATION_DETECTED`, `PENDING_72H_PIR`, and `EMERGENCY` changes.
+4. `04-control-matrix-soc2-iso27001.json` — `CTRL-01..07` roll-up (`deterministicEngine: true`, `llmInCompliancePath: false`).
+5. `05-print-ready-audit-report.html` — Executive print-ready summary report.
+6. `06-verify-binder-offline.html` — Zero-dependency standalone browser WebCrypto verifier (zero live Jira seats or internet access needed).
+
+Note on verification trust model: RFC 8785 JCS payload hashes, event hashes, and Merkle inclusion proofs are verifiable **zero-secret offline** by any external auditor. `signatureHmac` is a symmetric internal tamper seal verifiable by holders of the tenant's Forge signing secret.
+
+## 5. Exact Webhook Payload Contract (`WebhookPayloadSchema`)
+JSON Schema: https://gitchainaudit.com/docs/cicd-blueprints/webhook-payload.schema.json
+Top-level fields:
+- `deliveryId` (string, 4–128 chars, unique per delivery for 7-day replay dedup)
+- `eventType` (`CHANGE_DEPLOYED` | `PIR_SLA_BREACHED` | `PIR_APPROVED` | `SCOPE_TAMPER_DETECTED` | `MANUAL_VERIFICATION`, default `CHANGE_DEPLOYED`)
+- `windowId` (string, 2–64 chars)
+- `payload` object containing 5 required stage objects:
+  - `jiraSpine`
+  - `cabApproval`
+  - `gitPr`
+  - `codeReview`
+  - `ciCdDeploy`
+  - plus optional `emergencyPir`, `scenarioTag`, `scenarioTitle`.
+
+## 6. Pricing (Paid via Atlassian, Standard Site-Wide Billing, USD)
+- `Up to 10 seats (flat)`: `$29.00/mo` (`$290/yr`)
+- `1–100 seats (for 11+ users)`: `$3.01/seat/mo` (`$301/mo` / `$3,010/yr` @ 100 seats)
+- `101–250 seats (marginal)`: `+$1.35/seat/mo` (`$503.50/mo` / `$5,035/yr` @ 250 seats)
+- `251–1,000 seats (marginal)`: `+$0.65/seat/mo` (`$991.00/mo` / `$9,910/yr` @ 1,000 seats)
+- `1,001–100,000 seats (marginal)`: tapers from `$0.55/seat/mo` down to `$0.20/seat/mo`
+- Annual pricing: 10× monthly rate (Atlassian Marketplace 10-month rule)
+- Atlassian Solution Partner reseller discount: Enabled
+
+## 7. Frequently Asked Questions
+- **We already use Vanta / Drata / Secureframe — why add GitChain Audit?** Full GRC platforms cover MDM, policies, and vendor risk, while their ticket-to-PR change checks often miss post-approval pushes, cross-system Jira/Git alias collisions, unsupervised AI agent merges, and cherry-pick `gitTreeSha` drift. GitChain Audit eliminates those CC8.1 / A.8.32 exceptions natively inside Jira with zero added external subprocessors.
+- **Does GitChain Audit send any Jira data to external servers?** No. It has zero `permissions.external` domains, zero `remotes`, zero `connectModules`, and zero external subprocessors.
+- **Do external CPAs need paid Jira seats?** No. Export the 6-artifact ZIP and send `06-verify-binder-offline.html` + JSON artifacts; auditors verify completely offline in any browser.
+- **What happens if GitChain Audit is discontinued or uninstalled?** All exported Evidence Binders remain permanently self-verifiable offline using `06-verify-binder-offline.html` (standard WebCrypto SHA-256 + RFC 8785 JCS) with zero dependency on vendor servers.
+- **How long does setup take?** Typically under 15 minutes: install the Forge app, set a `>=16`-char HMAC secret and copy the Static Web Trigger URL in the Project Auditor Console, map Jira Account IDs to Git handles, and drop the signed webhook step into GitHub Actions, GitLab CI, Bitbucket Pipelines, or Azure DevOps.

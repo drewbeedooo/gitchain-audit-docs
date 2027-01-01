@@ -4,8 +4,41 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Jira Connect Jan 31, 2027 EoS &amp; Egress Risk Checker — GitChain Audit</title>
+  <meta name="description" content="Free client-side checker for Forge manifest.yml and legacy atlassian-connect.json descriptors. Audit Jan 31, 2027 Connect EoS risk, outbound egress domains, Forge remotes, providers, dynamic webtriggers, and write scopes." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://gitchainaudit.com/tools/jira-connect-eos-egress-checker/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="GitChain Audit" />
+  <meta property="og:title" content="Jira Connect Jan 31, 2027 EoS &amp; Egress Risk Checker — GitChain Audit" />
+  <meta property="og:description" content="Pre-screen any Forge manifest.yml or legacy atlassian-connect.json for Runs on Atlassian eligibility and zero-egress compliance locally in your browser." />
+  <meta property="og:url" content="https://gitchainaudit.com/tools/jira-connect-eos-egress-checker/" />
+  <meta property="og:image" content="https://gitchainaudit.com/assets/highlight-1-zero-egress-1840x900.png" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/png" href="../../assets/logo-144.png" />
   <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Jira Connect EoS & Egress Risk Checker",
+        "url": "https://gitchainaudit.com/tools/jira-connect-eos-egress-checker/",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any (Client-side browser)",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "description": "Free local-first analyzer checking Atlassian Forge manifest.yml and Connect JSON descriptors for Jan 31, 2027 EoS and Runs on Atlassian zero-egress eligibility."
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "GitChain Audit", "item": "https://gitchainaudit.com/" },
+          { "@type": "ListItem", "position": 2, "name": "Connect EoS & Egress Checker", "item": "https://gitchainaudit.com/tools/jira-connect-eos-egress-checker/" }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <nav class="nav">
@@ -26,31 +59,39 @@
     <span class="pill pill-warn">Connect End of Support: January 31, 2027</span>
     <h1 style="margin:10px 0 6px;">Jira Connect EoS &amp; Data-Egress Risk Checker</h1>
     <p class="muted" style="margin:0 0 22px;">
-      Paste any Forge <code>manifest.yml</code> or legacy <code>atlassian-connect.json</code> to evaluate
-      Runs on Atlassian eligibility, Connect EoS exposure, outbound egress domains, dynamic webtriggers, and write scopes — 100% locally in your browser.
+      Paste any Forge <code>manifest.yml</code> or legacy <code>atlassian-connect.json</code> to pre-screen
+      Runs on Atlassian eligibility, Connect EoS exposure, outbound egress domains, <code>providers</code>, dynamic webtriggers, and write scopes — 100% locally in your browser.
     </p>
 
     <div class="grid-2">
       <div class="card">
         <h2>Paste App Descriptor</h2>
-        <div class="btn-row" style="margin-bottom:10px;">
-          <button class="btn btn-sm" id="btnGood">Load GitChain Audit (RoA)</button>
-          <button class="btn btn-sm" id="btnEgress">Load Egress Forge Example</button>
-          <button class="btn btn-sm" id="btnConnect">Load Legacy Connect Example</button>
+        <div class="btn-row" style="margin-bottom:10px;gap:6px;">
+          <button class="btn btn-sm" id="btnGood">GitChain (RoA)</button>
+          <button class="btn btn-sm" id="btnEgress">Egress Forge</button>
+          <button class="btn btn-sm" id="btnConnect">Legacy Connect</button>
         </div>
         <textarea id="input" class="mono" style="height:260px;" spellcheck="false"></textarea>
-        <div style="margin-top:10px;">
+        <div class="btn-row" style="margin-top:10px;">
           <button class="btn btn-primary" id="btnCheck">Analyze Risk &amp; RoA Eligibility</button>
         </div>
+        <p class="muted" style="margin:10px 0 0;font-size:12px;">
+          Pre-screen heuristic (ignores YAML <code>#</code> comments). Always verify full schema with <code>forge lint</code> and <code>forge eligibility</code>.
+        </p>
       </div>
 
       <div class="card">
         <h2>Assessment Result</h2>
         <div id="verdict" style="margin-bottom:12px;"></div>
-        <table>
-          <thead><tr><th>Check</th><th>Status</th><th>Detail</th></tr></thead>
-          <tbody id="rows"></tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Check</th><th>Status</th><th>Detail</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div class="btn-row" style="margin-top:14px;">
+          <a class="btn btn-primary" href="https://marketplace.atlassian.com/apps/3606837506" target="_blank" rel="noopener">See Zero-Egress Alternative on Marketplace ↗</a>
+        </div>
       </div>
     </div>
   </main>
@@ -63,6 +104,7 @@
         <a href="../../security/">Security &amp; Trust</a>
         <a href="../../legal/privacy/">Privacy Policy</a>
         <a href="../../legal/terms/">Terms of Service</a>
+        <a href="../../llms.txt">llms.txt</a>
       </div>
     </div>
   </footer>
@@ -70,25 +112,29 @@
   <script>
     (function () {
       var GOOD = "modules:\n  webtrigger:\n    - key: gitchain-inbound-webhook\n      function: inbound-webhook-fn\n      response:\n        type: static\napp:\n  licensing:\n    enabled: true\n  runtime:\n    name: nodejs24.x\npermissions:\n  scopes:\n    - read:jira-work\n    - read:jira-user\n    - storage:app";
-      var EGRESS = "remotes:\n  - key: external-saas\n    baseUrl: https://api.vendor-example.com\nmodules:\n  webtrigger:\n    - key: hook\n      function: fn\n      response:\n        type: dynamic\npermissions:\n  external:\n    fetch:\n      backend:\n        - api.vendor-example.com\n  scopes:\n    - write:jira-work";
+      var EGRESS = "remotes:\n  - key: external-saas\n    baseUrl: https://api.vendor-example.com\nproviders:\n  auth:\n    - key: external-oauth\nmodules:\n  webtrigger:\n    - key: hook\n      function: fn\n      response:\n        type: dynamic\npermissions:\n  external:\n    fetch:\n      backend:\n        - api.vendor-example.com\n  scopes:\n    - write:jira-work";
       var CONNECT = '{\n  "key": "legacy-connect-audit",\n  "baseUrl": "https://legacy-vendor.example.com",\n  "authentication": { "type": "jwt" },\n  "scopes": ["READ", "WRITE", "ADMIN"]\n}';
 
       var box = document.getElementById('input');
+      function stripYamlComments(s) {
+        return s.split(/\r?\n/).filter(function (line) { return !/^\s*#/.test(line); }).join('\n');
+      }
       function analyze() {
-        var txt = box.value || '';
+        var txt = stripYamlComments(box.value || '');
         var isConnect = /"authentication"\s*:|"baseUrl"\s*:|connectModules\s*:/i.test(txt);
         var hasRemotes = /^\s*remotes\s*:/m.test(txt);
-        var hasExternal = /^\s*external\s*:/m.test(txt) || /fetch\s*:\s*[\r\n]+\s*backend/m.test(txt);
+        var hasProviders = /^\s*providers\s*:/m.test(txt);
+        var hasExternal = /^\s*external\s*:/m.test(txt) || /fetch\s*:\s*[\r\n]+\s*(backend|client|frontend)/m.test(txt) || /^\s*(analytics|images|scripts|frames)\s*:/m.test(txt) || isConnect;
         var hasDynamic = /type:\s*dynamic\b/m.test(txt);
         var hasWrite = /write:jira-work|manage:jira|"WRITE"|"ADMIN"/i.test(txt);
         var hasUserAccess = /userAccess:\s*true/i.test(txt);
 
         var checks = [
-          ['Connect EoS (Jan 31, 2027)', !isConnect, isConnect ? 'Connect descriptor/modules detected (25% Marketplace fee & EoS risk)' : 'Pure Forge'],
-          ['Zero Forge Remotes', !hasRemotes, hasRemotes ? 'Disqualifies Runs on Atlassian badge' : 'None declared'],
-          ['Zero External Egress', !hasExternal, hasExternal ? 'Outbound fetch egress breaks zero-egress guarantee' : 'None declared'],
+          ['Connect EoS (Jan 31, 2027)', !isConnect, isConnect ? 'Connect descriptor/modules detected (EoS & migration risk)' : 'Pure Forge'],
+          ['Zero Forge Remotes / Providers', !hasRemotes && !hasProviders, (hasRemotes || hasProviders) ? 'Remotes or external providers disqualify Runs on Atlassian' : 'None declared'],
+          ['Zero External Egress', !hasExternal, isConnect ? 'Connect apps run externally on vendor baseUrl (data leaves Atlassian Cloud)' : (hasExternal ? 'permissions.external egress breaks zero-egress guarantee' : 'None declared')],
           ['Static Web Triggers Only', !hasDynamic, hasDynamic ? 'type: dynamic disqualifies Runs on Atlassian' : 'Compliant'],
-          ['Read-Only Scopes', !hasWrite, hasWrite ? 'Includes Jira write/admin mutation scopes' : 'Minimal read-only'],
+          ['No Write/Admin Mutation Scopes', !hasWrite, hasWrite ? 'Includes Jira write/admin mutation scopes' : 'Read-only Jira scopes'],
           ['Reversible Site Billing', !hasUserAccess, hasUserAccess ? 'access.userAccess: true is irreversible' : 'Standard site-wide']
         ];
 

@@ -1,0 +1,23 @@
+# GitChain Audit
+
+> 100% zero-egress, Runs on Atlassian Forge app for Jira Cloud that creates a deterministic, cryptographically tamper-evident SOC 2 Type II (CC8.1) and ISO/IEC 27001:2022 (Annex A.8.32) Git-to-Jira change-control ledger with offline Merkle-proof CPA Evidence Binders. Zero external servers, zero subprocessors outside Atlassian Cloud, zero LLM calls in compliance verdicts.
+
+- Full single-file AI knowledge base: https://gitchainaudit.com/llms-full.txt
+- Atlassian Marketplace listing (App ID `3606837506`, in review `ECOHELP-205418`): https://marketplace.atlassian.com/apps/3606837506
+- Support: `support@gitchainaudit.com` | Security: `security@gitchainaudit.com`
+
+## Core Product & Documentation
+- [Product Overview & Pricing](https://gitchainaudit.com/): Zero-egress Runs on Atlassian architecture, visual showcase, head-to-head GRC comparison, progressive seat pricing (`$29/mo` flat 1–10 seats, `$3.01/seat` 1–100, `$1.35` 101–250, `$0.65` 251–1,000, tapering to `$0.20` at 100k; 10-month annual rule), and FAQs.
+- [CI/CD Signed Webhook Blueprints](https://gitchainaudit.com/docs/cicd-blueprints/): 3-minute setup guide, full 5-stage `WebhookPayloadSchema` contract (`jiraSpine`, `cabApproval`, `gitPr`, `codeReview`, `ciCdDeploy`), and copy-paste HMAC-SHA256 signing scripts for GitHub Actions, GitLab CI, Bitbucket Pipelines, and Azure DevOps.
+- [Canonical Webhook JSON Schema](https://gitchainaudit.com/docs/cicd-blueprints/webhook-payload.schema.json): Machine-readable JSON Schema matching `WebhookPayloadSchema` (`deliveryId`, `eventType`, `windowId`, `payload`).
+- [Security & Trust Center](https://gitchainaudit.com/security/): Minimal scopes (`read:jira-work`, `read:jira-user`, `storage:app`), Static Web Triggers, shared responsibility matrix, Atlassian Forge DPA, and IPE completeness guidance.
+- [Support Center](https://gitchainaudit.com/support/): Support SLA (`Mon–Fri 9:00 AM–5:00 PM PST`, 2 business days / 24h critical security), all 6 HTTP status codes, and `401`/`422`/`503` troubleshooting.
+
+## Free Local-First Audit Tools
+- [SOC 2 CC8.1 Sample Exception Calculator](https://gitchainaudit.com/tools/soc2-cc8-1-sample-exception-calculator/): Exact hypergeometric probability `P(Exception >= 1) = 1 - C(N-K, n) / C(N, n)` plus dynamic seat-based spend comparison (with clear scope caveat vs. full GRC suites).
+- [Jira Connect EoS & Egress Risk Checker](https://gitchainaudit.com/tools/jira-connect-eos-egress-checker/): Client-side analyzer for Forge `manifest.yml` and legacy `atlassian-connect.json` checking Connect Jan 31, 2027 EoS exposure, `remotes`, `providers`, `permissions.external`, dynamic webtriggers, and write scopes.
+- [Live Sample Offline Evidence Binder Verifier](https://gitchainaudit.com/samples/06-verify-binder-offline.html): Real 25-sample binder verified zero-network in WebCrypto with 1-byte tamper simulation (`06-verify-binder-offline.html`).
+
+## Legal
+- [Privacy Policy](https://gitchainaudit.com/legal/privacy/)
+- [Terms of Service (EULA)](https://gitchainaudit.com/legal/terms/)

@@ -3,9 +3,38 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Support — GitChain Audit</title>
+  <title>Support Center — GitChain Audit</title>
+  <meta name="description" content="GitChain Audit support SLA (Mon-Fri 9 AM-5 PM PST, 2 business days / 24h critical security), all 6 Static Web Trigger HTTP status codes, and troubleshooting for 401/422/503 errors." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://gitchainaudit.com/support/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="GitChain Audit" />
+  <meta property="og:title" content="Support Center — GitChain Audit" />
+  <meta property="og:description" content="Customer support, security disclosure contacts, all 6 Forge Static Web Trigger status codes, and webhook debugging." />
+  <meta property="og:url" content="https://gitchainaudit.com/support/" />
+  <meta property="og:image" content="https://gitchainaudit.com/assets/hero-banner-960x600.png" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/png" href="../assets/logo-144.png" />
   <link rel="stylesheet" href="../assets/style.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ContactPage",
+        "name": "GitChain Audit Support Center",
+        "url": "https://gitchainaudit.com/support/"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "GitChain Audit", "item": "https://gitchainaudit.com/" },
+          { "@type": "ListItem", "position": 2, "name": "Support", "item": "https://gitchainaudit.com/support/" }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <nav class="nav">
@@ -29,33 +58,56 @@
 
     <div class="card">
       <h2>Contact &amp; Response Targets</h2>
-      <table>
-        <thead><tr><th>Channel</th><th>Contact</th><th>Target Initial Response</th></tr></thead>
-        <tbody>
-          <tr>
-            <td><strong>Technical &amp; Billing Support</strong></td>
-            <td><a href="mailto:support@gitchainaudit.com">support@gitchainaudit.com</a></td>
-            <td>Within 2 business days (Mon–Fri, US business hours)</td>
-          </tr>
-          <tr>
-            <td><strong>Security &amp; Vulnerability Disclosure</strong></td>
-            <td><a href="mailto:security@gitchainaudit.com">security@gitchainaudit.com</a></td>
-            <td>Within 24 hours for critical security reports</td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Channel</th><th>Contact</th><th>Target Initial Response</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Technical &amp; Billing Support</strong></td>
+              <td><a href="mailto:support@gitchainaudit.com">support@gitchainaudit.com</a></td>
+              <td>Within 2 business days (Mon&ndash;Fri, 9:00 AM&ndash;5:00 PM PST, excl. US federal holidays)</td>
+            </tr>
+            <tr>
+              <td><strong>Security &amp; Vulnerability Disclosure</strong></td>
+              <td><a href="mailto:security@gitchainaudit.com">security@gitchainaudit.com</a></td>
+              <td>Within 24 hours for critical security reports</td>
+            </tr>
+            <tr>
+              <td><strong>Infrastructure Status</strong></td>
+              <td><a href="https://status.atlassian.com/" target="_blank" rel="noopener">status.atlassian.com ↗</a></td>
+              <td>100% hosted on Atlassian Forge Cloud</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <p class="muted" style="margin:12px 0 0;">
         <strong>Privacy reminder:</strong> Never email HMAC signing secrets or raw credentials. GitChain Audit has zero outbound egress and we never need access to your Jira site or secrets to troubleshoot.
       </p>
     </div>
 
     <div class="card">
-      <h2>Self-Service Setup &amp; Troubleshooting</h2>
+      <h2>All 6 Static Web Trigger HTTP Status Codes</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th class="nowrap">HTTP</th><th class="nowrap">Static Body</th><th>Cause &amp; Resolution</th></tr></thead>
+          <tbody>
+            <tr><td class="nowrap"><code>202</code></td><td class="nowrap"><code>{"status":"accepted"}</code></td><td>Event authenticated, validated, and atomically appended to the Forge ledger.</td></tr>
+            <tr><td class="nowrap"><code>200</code></td><td class="nowrap"><code>{"status":"duplicate_delivery_ignored"}</code></td><td><code>deliveryId</code> already processed within the 7-day replay dedup window (safe to treat as success).</td></tr>
+            <tr><td class="nowrap"><code>401</code></td><td class="nowrap"><code>{"error":"invalid_hmac_or_timestamp"}</code></td><td>Check <code>X-GitChain-Signature</code> (HMAC-SHA256 over <code>${ts}.${rawBody}</code>), runner clock skew &le;300s, and that <code>webhookHmacSecret</code> (&ge;16 chars) is saved in the Auditor Console.</td></tr>
+            <tr><td class="nowrap"><code>402</code></td><td class="nowrap"><code>{"error":"active_marketplace_license_required"}</code></td><td>Production Marketplace license is inactive or expired. Check <strong>Manage apps</strong> in Jira Cloud.</td></tr>
+            <tr><td class="nowrap"><code>422</code></td><td class="nowrap"><code>{"error":"schema_validation_failed"}</code></td><td>Payload failed <code>WebhookPayloadSchema</code>. Verify top-level <code>deliveryId</code> + <code>payload</code> containing exact stage keys: <code>jiraSpine</code>, <code>cabApproval</code>, <code>gitPr</code>, <code>codeReview</code>, and <code>ciCdDeploy</code>. <a href="../docs/cicd-blueprints/webhook-payload.schema.json">Download schema &rarr;</a></td></tr>
+            <tr><td class="nowrap"><code>503</code></td><td class="nowrap"><code>{"error":"ledger_contention_retry"}</code></td><td>Optimistic concurrency contention on <code>kvs.transact()</code> during simultaneous deploys. Retry with exponential backoff (included in <code>emit-gitchain.mjs</code>).</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Self-Service Resources</h2>
       <ul>
-        <li><strong><code>401 Unauthorized</code> on CI/CD webhook:</strong> Confirm your pipeline signs <code>${X-GitChain-Timestamp}.${rawBody}</code> with HMAC-SHA256 in <code>X-GitChain-Signature</code> (prefixed with <code>sha256=</code>) and runner clock skew is &le;300 seconds.</li>
-        <li><strong><code>422 Unprocessable Entity</code> on ingest:</strong> Verify all 5 payload stages (<code>jira</code>, <code>commit</code>, <code>pullRequest</code>, <code>ci</code>, <code>deployment</code>) are present and <code>gitTreeSha</code> is populated via <code>git rev-parse HEAD^{tree}</code>.</li>
         <li><strong><code>CTRL-05</code> Identity Mapping:</strong> Map Jira Account IDs to Git handles inside the Auditor Console. Email addresses are hashed via SHA-256 locally before storage.</li>
         <li><strong>Offline CPA Verification:</strong> Open <code>06-verify-binder-offline.html</code> from any exported Evidence Binder ZIP in any modern browser with zero network access.</li>
+        <li><strong>Current Release:</strong> Version <code>2.1.0</code> (Build <code>2001000</code>, Forge <code>nodejs24.x</code>, submitted under Marketplace App ID <code>3606837506</code>).</li>
       </ul>
       <div class="btn-row" style="margin-top:14px;">
         <a class="btn btn-primary" href="../docs/cicd-blueprints/">CI/CD Webhook Blueprints</a>
@@ -73,6 +125,7 @@
         <a href="../security/">Security &amp; Trust</a>
         <a href="../legal/privacy/">Privacy Policy</a>
         <a href="../legal/terms/">Terms of Service</a>
+        <a href="../llms.txt">llms.txt</a>
       </div>
     </div>
   </footer>

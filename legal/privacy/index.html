@@ -4,29 +4,54 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Privacy Policy — GitChain Audit</title>
+  <meta name="description" content="GitChain Audit Privacy Policy: zero external data transfer, Atlassian Forge DPA coverage, emailSha256 PII minimization, and Atlassian Cloud Data Residency." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://gitchainaudit.com/legal/privacy/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="GitChain Audit" />
+  <meta property="og:title" content="Privacy Policy — GitChain Audit" />
+  <meta property="og:url" content="https://gitchainaudit.com/legal/privacy/" />
+  <meta property="og:image" content="https://gitchainaudit.com/assets/hero-banner-960x600.png" />
   <link rel="icon" type="image/png" href="../../assets/logo-144.png" />
   <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "WebPage", "name": "Privacy Policy — GitChain Audit", "url": "https://gitchainaudit.com/legal/privacy/" },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "GitChain Audit", "item": "https://gitchainaudit.com/" },
+          { "@type": "ListItem", "position": 2, "name": "Privacy Policy", "item": "https://gitchainaudit.com/legal/privacy/" }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <nav class="nav">
     <div class="nav-inner">
       <a class="brand" href="../../"><img class="brand-logo" src="../../assets/logo-144.png" alt="GitChain Audit" width="28" height="28" /><span>GitChain Audit</span></a>
       <div class="nav-links">
+        <a href="../../tools/soc2-cc8-1-sample-exception-calculator/">CC8.1 Calculator</a>
+        <a href="../../tools/jira-connect-eos-egress-checker/">Connect EoS Checker</a>
+        <a href="../../docs/cicd-blueprints/">CI/CD Blueprints</a>
         <a href="../../security/">Security &amp; Trust</a>
         <a href="../../support/">Support</a>
-        <a class="active" href="./">Privacy Policy</a>
-        <a href="../terms/">Terms of Service</a>
+        <a href="../../samples/06-verify-binder-offline.html">Sample Verifier</a>
       </div>
     </div>
   </nav>
 
   <main class="wrap-narrow">
     <h1 style="margin:0 0 6px;">Privacy Policy</h1>
-    <p class="muted">Effective Date: December 31, 2026 · Operator: <strong>GitChain Audit</strong></p>
+    <p class="muted">Effective Date: December 31, 2026 · Operator: <strong>GitChain Audit</strong> (Independent sole proprietorship, California, USA)</p>
 
     <div class="card">
-      <h2>1. Zero External Data Transfer</h2>
-      <p>GitChain Audit operates exclusively on Atlassian Forge infrastructure. The application makes <strong>zero outbound network requests</strong> to GitChain Audit servers or any third-party processors. All customer data remains inside Atlassian Cloud under your site's Atlassian Data Residency controls.</p>
+      <h2>1. Zero External Data Transfer &amp; Atlassian DPA</h2>
+      <p>GitChain Audit operates exclusively on Atlassian Forge infrastructure. The application makes <strong>zero outbound network requests</strong> to GitChain Audit servers or any third-party processors. <strong>Atlassian Cloud is the sole infrastructure subprocessor</strong>; all app-hosted data remains inside Atlassian Cloud under your site&rsquo;s Atlassian Data Residency controls and Atlassian&rsquo;s Forge Data Processing Agreement (DPA). Because GitChain Audit never receives or accesses customer End-User Data externally, no separate vendor subprocessor DPA is required.</p>
     </div>
 
     <div class="card">
@@ -35,18 +60,18 @@
         <li>Jira issue keys, summaries, descriptions, rollback plans, and approval changelog metadata fetched via read-only <code>read:jira-work</code>.</li>
         <li>Inbound CI/CD webhook metadata (commit SHA, tree SHA, PR number, review state, deployment timestamp) verified via HMAC-SHA256.</li>
         <li>Canonical identity mappings linking Jira account IDs to Git provider handles. Email addresses supplied by administrators are converted to one-way SHA-256 digests (<code>emailSha256</code>) before storage; raw emails are not persisted or logged.</li>
-        <li>Encrypted signing secrets stored strictly in Forge's encrypted secret store.</li>
+        <li>Encrypted signing secrets stored strictly in Forge&rsquo;s encrypted secret store (<code>kvs.setSecret</code>).</li>
       </ul>
     </div>
 
     <div class="card">
       <h2>3. Retention &amp; Deletion</h2>
-      <p>All ledger data is stored exclusively in your Jira Cloud instance's Forge storage and is deleted in accordance with Atlassian's Forge app uninstallation and data retention policies.</p>
+      <p>All ledger data is stored exclusively in your Jira Cloud instance&rsquo;s Forge storage and is deleted in accordance with Atlassian&rsquo;s Forge app uninstallation and data retention policies. Exported Evidence Binder ZIPs are stored only where your administrators save them.</p>
     </div>
 
     <div class="card">
       <h2>4. Contact</h2>
-      <p>For privacy inquiries or data protection questions, contact <a href="mailto:support@gitchainaudit.com">support@gitchainaudit.com</a>.</p>
+      <p>For privacy inquiries or data protection questions, contact <a href="mailto:support@gitchainaudit.com">support@gitchainaudit.com</a>. For security disclosures, contact <a href="mailto:security@gitchainaudit.com">security@gitchainaudit.com</a>.</p>
     </div>
   </main>
 
@@ -58,6 +83,7 @@
         <a href="../../security/">Security &amp; Trust</a>
         <a href="./">Privacy Policy</a>
         <a href="../terms/">Terms of Service</a>
+        <a href="../../llms.txt">llms.txt</a>
       </div>
     </div>
   </footer>

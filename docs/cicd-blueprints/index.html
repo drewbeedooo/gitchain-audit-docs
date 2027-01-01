@@ -4,8 +4,40 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>CI/CD Signed Webhook Blueprints — GitChain Audit</title>
+  <meta name="description" content="3-minute setup guide, exact 5-stage WebhookPayloadSchema JSON contract, and copy-paste HMAC-SHA256 webhook blueprints for GitHub Actions, GitLab CI, Bitbucket Pipelines, and Azure DevOps." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://gitchainaudit.com/docs/cicd-blueprints/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="GitChain Audit" />
+  <meta property="og:title" content="CI/CD Signed Webhook Blueprints — GitChain Audit" />
+  <meta property="og:description" content="Complete 5-stage HMAC-SHA256 webhook blueprints for GitHub Actions, GitLab CI, Bitbucket Pipelines, and Azure DevOps with gitTreeSha capture and 503 retry logic." />
+  <meta property="og:url" content="https://gitchainaudit.com/docs/cicd-blueprints/" />
+  <meta property="og:image" content="https://gitchainaudit.com/assets/highlight-1-zero-egress-1840x900.png" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/png" href="../../assets/logo-144.png" />
   <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "GitChain Audit CI/CD Signed Webhook Blueprints",
+        "description": "Production HMAC-SHA256 webhook signing scripts and exact 5-stage JSON schema for GitHub Actions, GitLab CI, Bitbucket Pipelines, and Azure DevOps.",
+        "url": "https://gitchainaudit.com/docs/cicd-blueprints/",
+        "author": { "@type": "Organization", "name": "GitChain Audit", "url": "https://gitchainaudit.com/" },
+        "dateModified": "2026-12-31"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "GitChain Audit", "item": "https://gitchainaudit.com/" },
+          { "@type": "ListItem", "position": 2, "name": "CI/CD Blueprints", "item": "https://gitchainaudit.com/docs/cicd-blueprints/" }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <nav class="nav">
@@ -23,16 +55,162 @@
   </nav>
 
   <main class="wrap">
-    <span class="pill pill-info">Zero-Dependency HMAC-SHA256 Signing</span>
+    <span class="pill pill-info">Zero-Dependency HMAC-SHA256 · Node.js 24</span>
     <h1 style="margin:10px 0 6px;">CI/CD Signed Webhook Blueprints</h1>
-    <p class="muted" style="margin:0 0 22px;">
-      Every provider signs <code>${X-GitChain-Timestamp}.${rawBody}</code> with HMAC-SHA256 and captures both
-      <code>commitSha</code> and <code>gitTreeSha</code> (<code>git rev-parse HEAD^{tree}</code>) so squash merges and cherry-picks validate deterministically under <code>CTRL-06</code>.
+    <p class="muted" style="margin:0 0 18px;">
+      Every pipeline signs <code>${X-GitChain-Timestamp}.${rawBody}</code> with HMAC-SHA256 (header <code>X-GitChain-Signature: sha256=&lt;hex&gt;</code>; <code>X-Hub-Signature-256</code> is also accepted), captures both <code>commitSha</code> and <code>gitTreeSha</code> (<code>git rev-parse HEAD^{tree}</code>), retries on <code>503</code> contention, and fails CI on non-2xx responses.
     </p>
 
     <div class="card">
+      <h2>3-Minute Setup Checklist</h2>
+      <div class="grid-3">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <h3>Get Trigger URL &amp; Secret</h3>
+          <p class="muted" style="margin:0;">Open your Jira project &rarr; <strong>Immutable Change Ledger &amp; Auditor Export</strong> &rarr; Admin Setup. Save a <code>&ge;16</code>-char <code>webhookHmacSecret</code> and copy the Static Web Trigger URL.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <h3>Store CI Secrets</h3>
+          <p class="muted" style="margin:0;">Save <code>GITCHAIN_WEBTRIGGER_URL</code> and <code>GITCHAIN_WEBHOOK_SECRET</code> in your CI provider&rsquo;s encrypted secrets store. Never commit them to Git.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <h3>Map Identities &amp; Test</h3>
+          <p class="muted" style="margin:0;">Map Jira Account IDs to Git handles in the Auditor Console (hashed via <code>emailSha256</code>), then run a deploy and confirm HTTP <code>202 {"status":"accepted"}</code>.</p>
+        </div>
+      </div>
+      <div class="btn-row" style="margin-top:14px;">
+        <a class="btn btn-primary" href="./webhook-payload.schema.json" download>Download JSON Schema (<code>webhook-payload.schema.json</code>)</a>
+        <a class="btn" href="../../support/">All 6 HTTP Status Codes &amp; Troubleshooting</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Canonical 5-Stage Webhook Payload (<code>WebhookPayloadSchema</code>)</h2>
+      <p class="muted" style="margin:0 0 10px;">
+        Exact top-level keys validated by Forge: <code>jiraSpine</code>, <code>cabApproval</code>, <code>gitPr</code>, <code>codeReview</code>, and <code>ciCdDeploy</code> (plus optional <code>emergencyPir</code>).
+      </p>
+      <div class="code-wrap">
+        <button class="copy-btn" type="button" data-copy="schema-ex">Copy</button>
+        <div class="code" id="schema-ex">{
+  "deliveryId": "gha-123456789-a1b2c3d4",
+  "eventType": "CHANGE_DEPLOYED",
+  "windowId": "WIN-2026-Q4-PROD",
+  "payload": {
+    "jiraSpine": {
+      "jiraIssueId": "10042",
+      "jiraIssueKey": "PAY-142",
+      "summary": "Enforce TLS 1.3 cipher suite order",
+      "description": "Tighten ingress TLS policy to TLS 1.3.",
+      "rollbackPlan": "Restore envoy-tls-policy-v3.",
+      "issueType": "Change",
+      "changeCategory": "STANDARD",
+      "issueCreatedAtUtc": "2026-12-30T14:00:00.000Z",
+      "scopeSealHash": "&lt;sha256-of-scope-at-creation&gt;",
+      "currentScopeSealHashAtDeploy": "&lt;sha256-of-scope-at-deploy&gt;",
+      "tenantIssueVerified": true,
+      "linkedJiraIssueIds": ["10042"]
+    },
+    "cabApproval": {
+      "businessApproverAccountId": "70121:a4f20000-0000-0000-0000-000000000091",
+      "businessApproverCanonicalId": "usr-maya-ops",
+      "businessApproverActorClass": "HUMAN",
+      "approverDisplayName": "Maya Chen",
+      "approvedAtUtc": "2026-12-30T15:00:00.000Z",
+      "approvedScopeSealHash": "&lt;sha256-of-scope-at-approval&gt;",
+      "transitionId": "31"
+    },
+    "gitPr": {
+      "repoFullName": "acme/payments-edge",
+      "commitSha": "&lt;40-char-commit-sha&gt;",
+      "gitTreeSha": "&lt;40-char-tree-sha&gt;",
+      "approvedPrTreeSha": "&lt;40-char-approved-tree-sha&gt;",
+      "parentShas": ["&lt;40-char-parent-sha&gt;"],
+      "cherryPickSourceSha": null,
+      "prNumber": 482,
+      "prTitle": "PAY-142 Enforce TLS 1.3 cipher suite order",
+      "prHeadShaAtMerge": "&lt;40-char-pr-head-sha&gt;",
+      "prMergeSha": "&lt;40-char-merge-sha&gt;",
+      "prMergedAtUtc": "2026-12-30T16:00:00.000Z",
+      "authorProviderId": "github:alex-dev",
+      "authorCanonicalId": "usr-alex-dev",
+      "authorDisplayName": "Alex Rivera",
+      "authorActorClass": "HUMAN"
+    },
+    "codeReview": {
+      "reviewerProviderId": "github:sam-sec",
+      "reviewerCanonicalId": "usr-sam-sec",
+      "reviewerDisplayName": "Sam Patel",
+      "reviewerActorClass": "HUMAN",
+      "reviewState": "APPROVED",
+      "reviewedHeadSha": "&lt;40-char-pr-head-sha&gt;",
+      "reviewedAtUtc": "2026-12-30T15:45:00.000Z"
+    },
+    "ciCdDeploy": {
+      "environment": "production",
+      "deploymentId": "gha-123456789",
+      "deployedCommitSha": "&lt;40-char-merge-sha&gt;",
+      "deployedGitTreeSha": "&lt;40-char-tree-sha&gt;",
+      "artifactDigest": "sha256:&lt;build-digest&gt;",
+      "deployerProviderId": "github-actions",
+      "deployerCanonicalId": "bot-github-actions",
+      "deployerDisplayName": "GitHub Actions",
+      "deployedAtUtc": "2026-12-30T16:10:00.000Z",
+      "hmacVerified": true,
+      "deliveryId": "gha-123456789-a1b2c3d4"
+    },
+    "emergencyPir": null
+  }
+}</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Reusable Signed Sender (<code>emit-gitchain.mjs</code>)</h2>
+      <p class="muted" style="margin:0 0 10px;">Save once as <code>scripts/emit-gitchain.mjs</code> and invoke from any CI provider below. Reads <code>payload.json</code>, signs <code>${ts}.${raw}</code>, retries up to 3 times on <code>503 conflict-retry</code>, and exits non-zero on failure.</p>
+      <div class="code-wrap">
+        <button class="copy-btn" type="button" data-copy="sender-js">Copy</button>
+        <div class="code" id="sender-js">import { createHmac } from "node:crypto";
+import { readFileSync } from "node:fs";
+
+const url = process.env.GITCHAIN_WEBTRIGGER_URL;
+const secret = process.env.GITCHAIN_WEBHOOK_SECRET;
+if (!url || !secret) {
+  console.error("Missing GITCHAIN_WEBTRIGGER_URL or GITCHAIN_WEBHOOK_SECRET");
+  process.exit(1);
+}
+
+const raw = readFileSync(process.argv[2] || "gitchain-payload.json", "utf8");
+for (let attempt = 1; attempt &lt;= 4; attempt++) {
+  const ts = String(Math.floor(Date.now() / 1000));
+  const sig = "sha256=" + createHmac("sha256", secret).update(`${ts}.${raw}`).digest("hex");
+  const res = await fetch(url, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "x-gitchain-timestamp": ts,
+      "x-gitchain-signature": sig,
+    },
+    body: raw,
+  });
+  const body = await res.text();
+  console.log(`attempt=${attempt} status=${res.status} body=${body}`);
+  if (res.status === 503 &amp;&amp; attempt &lt; 4) {
+    await new Promise((r) =&gt; setTimeout(r, attempt * 1000));
+    continue;
+  }
+  if (!res.ok) process.exit(1);
+  process.exit(0);
+}</div>
+      </div>
+    </div>
+
+    <div class="card">
       <h2>1. GitHub Actions</h2>
-      <div class="code">name: Emit Signed GitChain Evidence
+      <div class="code-wrap">
+        <button class="copy-btn" type="button" data-copy="gha-yml">Copy</button>
+        <div class="code" id="gha-yml">name: Emit Signed GitChain Evidence
 on:
   push:
     branches: [main]
@@ -44,88 +222,71 @@ jobs:
         with: { fetch-depth: 2 }
       - uses: actions/setup-node@v4
         with: { node-version: "24" }
-      - env:
-          GITCHAIN_URL: ${{ secrets.GITCHAIN_WEBTRIGGER_URL }}
-          GITCHAIN_SECRET: ${{ secrets.GITCHAIN_WEBHOOK_SECRET }}
+      - name: Capture gitTreeSha &amp; Send Signed Evidence
+        env:
+          GITCHAIN_WEBTRIGGER_URL: ${{ secrets.GITCHAIN_WEBTRIGGER_URL }}
+          GITCHAIN_WEBHOOK_SECRET: ${{ secrets.GITCHAIN_WEBHOOK_SECRET }}
+          WINDOW_ID: WIN-2026-Q4-PROD
         run: |
-          node --input-type=module -e '
-            import { createHmac } from "node:crypto";
-            import { execSync } from "node:child_process";
-            const sha = process.env.GITHUB_SHA;
-            const tree = execSync("git rev-parse HEAD^{tree}").toString().trim();
-            const ts = String(Math.floor(Date.now() / 1000));
-            const raw = JSON.stringify({ deliveryId: `gha-${process.env.GITHUB_RUN_ID}-${sha.slice(0,8)}`, windowId: "WIN-2026-Q4-PROD", payload: {/* 5-stage object */} });
-            const sig = "sha256=" + createHmac("sha256", process.env.GITCHAIN_SECRET).update(`${ts}.${raw}`).digest("hex");
-            const res = await fetch(process.env.GITCHAIN_URL, { method: "POST", headers: { "content-type": "application/json", "x-gitchain-timestamp": ts, "x-gitchain-signature": sig }, body: raw });
-            console.log(res.status, await res.text());
-          '</div>
+          export COMMIT_SHA="$GITHUB_SHA"
+          export TREE_SHA="$(git rev-parse HEAD^{tree})"
+          export DELIVERY_ID="gha-${GITHUB_RUN_ID}-${GITHUB_SHA:0:8}"
+          # Populate gitchain-payload.json using your Jira/PR metadata step, then:
+          node scripts/emit-gitchain.mjs gitchain-payload.json</div>
+      </div>
     </div>
 
     <div class="card">
       <h2>2. GitLab CI (Merge Trains)</h2>
-      <div class="code">emit_gitchain_evidence:
+      <div class="code-wrap">
+        <button class="copy-btn" type="button" data-copy="gl-yml">Copy</button>
+        <div class="code" id="gl-yml">emit_gitchain_evidence:
   stage: deploy
   image: node:24-alpine
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
   script:
-    - |
-      node --input-type=module -e '
-        import { createHmac } from "node:crypto";
-        import { execSync } from "node:child_process";
-        const sha = process.env.CI_COMMIT_SHA;
-        const tree = execSync("git rev-parse HEAD^{tree}").toString().trim();
-        const ts = String(Math.floor(Date.now() / 1000));
-        const raw = JSON.stringify({ deliveryId: `gl-${process.env.CI_PIPELINE_ID}-${sha.slice(0,8)}`, windowId: "WIN-2026-Q4-PROD", payload: {/* 5-stage object */} });
-        const sig = "sha256=" + createHmac("sha256", process.env.GITCHAIN_WEBHOOK_SECRET).update(`${ts}.${raw}`).digest("hex");
-        const res = await fetch(process.env.GITCHAIN_WEBTRIGGER_URL, { method: "POST", headers: { "content-type": "application/json", "x-gitchain-timestamp": ts, "x-gitchain-signature": sig }, body: raw });
-        console.log(res.status, await res.text());
-      '</div>
+    - export COMMIT_SHA="$CI_COMMIT_SHA"
+    - export TREE_SHA="$(git rev-parse HEAD^{tree})"
+    - export DELIVERY_ID="gl-${CI_PIPELINE_ID}-${CI_COMMIT_SHA:0:8}"
+    - node scripts/emit-gitchain.mjs gitchain-payload.json</div>
+      </div>
     </div>
 
     <div class="card">
       <h2>3. Bitbucket Pipelines</h2>
-      <div class="code">pipelines:
+      <div class="code-wrap">
+        <button class="copy-btn" type="button" data-copy="bb-yml">Copy</button>
+        <div class="code" id="bb-yml">pipelines:
   branches:
     main:
       - step:
           name: Emit Signed GitChain Evidence
           image: node:24-alpine
           script:
-            - |
-              node --input-type=module -e '
-                import { createHmac } from "node:crypto";
-                import { execSync } from "node:child_process";
-                const sha = process.env.BITBUCKET_COMMIT;
-                const tree = execSync("git rev-parse HEAD^{tree}").toString().trim();
-                const ts = String(Math.floor(Date.now() / 1000));
-                const raw = JSON.stringify({ deliveryId: `bb-${process.env.BITBUCKET_BUILD_NUMBER}-${sha.slice(0,8)}`, windowId: "WIN-2026-Q4-PROD", payload: {/* 5-stage object */} });
-                const sig = "sha256=" + createHmac("sha256", process.env.GITCHAIN_WEBHOOK_SECRET).update(`${ts}.${raw}`).digest("hex");
-                const res = await fetch(process.env.GITCHAIN_WEBTRIGGER_URL, { method: "POST", headers: { "content-type": "application/json", "x-gitchain-timestamp": ts, "x-gitchain-signature": sig }, body: raw });
-                console.log(res.status, await res.text());
-              '</div>
+            - export COMMIT_SHA="$BITBUCKET_COMMIT"
+            - export TREE_SHA="$(git rev-parse HEAD^{tree})"
+            - export DELIVERY_ID="bb-${BITBUCKET_BUILD_NUMBER}-${BITBUCKET_COMMIT:0:8}"
+            - node scripts/emit-gitchain.mjs gitchain-payload.json</div>
+      </div>
     </div>
 
     <div class="card">
       <h2>4. Azure DevOps Pipelines</h2>
-      <div class="code">steps:
+      <div class="code-wrap">
+        <button class="copy-btn" type="button" data-copy="ado-yml">Copy</button>
+        <div class="code" id="ado-yml">steps:
   - task: NodeTool@0
     inputs: { versionSpec: '24.x' }
   - script: |
-      node --input-type=module -e '
-        import { createHmac } from "node:crypto";
-        import { execSync } from "node:child_process";
-        const sha = process.env.BUILD_SOURCEVERSION;
-        const tree = execSync("git rev-parse HEAD^{tree}").toString().trim();
-        const ts = String(Math.floor(Date.now() / 1000));
-        const raw = JSON.stringify({ deliveryId: `ado-${process.env.BUILD_BUILDID}-${sha.slice(0,8)}`, windowId: "WIN-2026-Q4-PROD", payload: {/* 5-stage object */} });
-        const sig = "sha256=" + createHmac("sha256", process.env.GITCHAIN_WEBHOOK_SECRET).update(`${ts}.${raw}`).digest("hex");
-        const res = await fetch(process.env.GITCHAIN_WEBTRIGGER_URL, { method: "POST", headers: { "content-type": "application/json", "x-gitchain-timestamp": ts, "x-gitchain-signature": sig }, body: raw });
-        console.log(res.status, await res.text());
-      '
+      export COMMIT_SHA="$BUILD_SOURCEVERSION"
+      export TREE_SHA="$(git rev-parse HEAD^{tree})"
+      export DELIVERY_ID="ado-${BUILD_BUILDID}-$(echo $BUILD_SOURCEVERSION | cut -c1-8)"
+      node scripts/emit-gitchain.mjs gitchain-payload.json
     env:
       GITCHAIN_WEBTRIGGER_URL: $(GITCHAIN_WEBTRIGGER_URL)
       GITCHAIN_WEBHOOK_SECRET: $(GITCHAIN_WEBHOOK_SECRET)</div>
+      </div>
     </div>
   </main>
 
@@ -137,8 +298,23 @@ jobs:
         <a href="../../security/">Security &amp; Trust</a>
         <a href="../../legal/privacy/">Privacy Policy</a>
         <a href="../../legal/terms/">Terms of Service</a>
+        <a href="../../llms.txt">llms.txt</a>
       </div>
     </div>
   </footer>
+
+  <script>
+    document.querySelectorAll('.copy-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var el = document.getElementById(btn.getAttribute('data-copy'));
+        if (!el) return;
+        navigator.clipboard.writeText(el.innerText).then(function () {
+          var prev = btn.textContent;
+          btn.textContent = 'Copied!';
+          setTimeout(function () { btn.textContent = prev; }, 1400);
+        });
+      });
+    });
+  </script>
 </body>
 </html>

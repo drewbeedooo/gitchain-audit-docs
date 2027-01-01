@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gitchainaudit.com/docs/cicd-blueprints/webhook-payload.schema.json",
+  "title": "GitChain Audit Signed Webhook Payload",
+  "description": "Exact inbound payload schema validated by GitChain Audit's Forge Static Web Trigger (src/core/types.ts WebhookPayloadSchema).",
+  "type": "object",
+  "required": ["deliveryId", "payload"],
+  "properties": {
+    "deliveryId": { "type": "string", "minLength": 4, "maxLength": 128 },
+    "eventType": {
+      "type": "string",
+      "enum": ["CHANGE_DEPLOYED", "PIR_SLA_BREACHED", "PIR_APPROVED", "SCOPE_TAMPER_DETECTED", "MANUAL_VERIFICATION"],
+      "default": "CHANGE_DEPLOYED"
+    },
+    "windowId": { "type": "string", "minLength": 2, "maxLength": 64, "default": "WIN-2026-Q4-PROD" },
+    "payload": {
+      "type": "object",
+      "required": ["jiraSpine", "cabApproval", "gitPr", "codeReview", "ciCdDeploy"],
+      "properties": {
+        "jiraSpine": {
+          "type": "object",
+          "required": [
+            "jiraIssueId", "jiraIssueKey", "summary", "description", "rollbackPlan",
+            "issueType", "changeCategory", "issueCreatedAtUtc", "scopeSealHash",
+            "currentScopeSealHashAtDeploy", "tenantIssueVerified", "linkedJiraIssueIds"
+          ],
+          "properties": {
+            "jiraIssueId": { "type": "string" },
+            "jiraIssueKey": { "type": "string" },
+            "summary": { "type": "string" },
+            "description": { "type": "string" },
+            "rollbackPlan": { "type": "string" },
+            "issueType": { "type": "string" },
+            "changeCategory": { "type": "string", "enum": ["STANDARD", "NORMAL", "EMERGENCY"] },
+            "issueCreatedAtUtc": { "type": "string", "format": "date-time" },
+            "scopeSealHash": { "type": "string" },
+            "currentScopeSealHashAtDeploy": { "type": "string" },
+            "tenantIssueVerified": { "type": "boolean" },
+            "linkedJiraIssueIds": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "cabApproval": {
+          "type": "object",
+          "required": [
+            "businessApproverAccountId", "businessApproverCanonicalId",
+            "businessApproverActorClass", "approverDisplayName",
+            "approvedAtUtc", "approvedScopeSealHash", "transitionId"
+          ],
+          "properties": {
+            "businessApproverAccountId": { "type": "string" },
+            "businessApproverCanonicalId": { "type": "string" },
+            "businessApproverActorClass": { "type": "string", "enum": ["HUMAN", "BOT", "SUPERVISED_AGENT", "UNSUPERVISED_AGENT"] },
+            "approverDisplayName": { "type": "string" },
+            "approvedAtUtc": { "type": "string", "format": "date-time" },
+            "approvedScopeSealHash": { "type": "string" },
+            "transitionId": { "type": "string" }
+          }
+        },
+        "gitPr": {
+          "type": "object",
+          "required": [
+            "repoFullName", "commitSha", "gitTreeSha", "approvedPrTreeSha", "parentShas",
+            "cherryPickSourceSha", "prNumber", "prTitle", "prHeadShaAtMerge", "prMergeSha",
+            "prMergedAtUtc", "authorProviderId", "authorCanonicalId", "authorDisplayName", "authorActorClass"
+          ],
+          "properties": {
+            "repoFullName": { "type": "string" },
+            "commitSha": { "type": "string" },
+            "gitTreeSha": { "type": "string" },
+            "approvedPrTreeSha": { "type": "string" },
+            "parentShas": { "type": "array", "items": { "type": "string" } },
+            "cherryPickSourceSha": { "type": ["string", "null"] },
+            "prNumber": { "type": "integer", "minimum": 0 },
+            "prTitle": { "type": "string" },
+            "prHeadShaAtMerge": { "type": "string" },
+            "prMergeSha": { "type": "string" },
+            "prMergedAtUtc": { "type": "string", "format": "date-time" },
+            "authorProviderId": { "type": "string" },
+            "authorCanonicalId": { "type": "string" },
+            "authorDisplayName": { "type": "string" },
+            "authorActorClass": { "type": "string", "enum": ["HUMAN", "BOT", "SUPERVISED_AGENT", "UNSUPERVISED_AGENT"] }
+          }
+        },
+        "codeReview": {
+          "type": "object",
+          "required": [
+            "reviewerProviderId", "reviewerCanonicalId", "reviewerDisplayName",
+            "reviewerActorClass", "reviewState", "reviewedHeadSha", "reviewedAtUtc"
+          ],
+          "properties": {
+            "reviewerProviderId": { "type": "string" },
+            "reviewerCanonicalId": { "type": "string" },
+            "reviewerDisplayName": { "type": "string" },
+            "reviewerActorClass": { "type": "string", "enum": ["HUMAN", "BOT", "SUPERVISED_AGENT", "UNSUPERVISED_AGENT"] },
+            "reviewState": { "type": "string", "enum": ["APPROVED", "CHANGES_REQUESTED", "PENDING", "NONE"] },
+            "reviewedHeadSha": { "type": "string" },
+            "reviewedAtUtc": { "type": "string", "format": "date-time" }
+          }
+        },
+        "ciCdDeploy": {
+          "type": "object",
+          "required": [
+            "environment", "deploymentId", "deployedCommitSha", "deployedGitTreeSha",
+            "artifactDigest", "deployerProviderId", "deployerCanonicalId",
+            "deployerDisplayName", "deployedAtUtc", "hmacVerified", "deliveryId"
+          ],
+          "properties": {
+            "environment": { "type": "string" },
+            "deploymentId": { "type": "string" },
+            "deployedCommitSha": { "type": "string" },
+            "deployedGitTreeSha": { "type": "string" },
+            "artifactDigest": { "type": "string" },
+            "deployerProviderId": { "type": "string" },
+            "deployerCanonicalId": { "type": "string" },
+            "deployerDisplayName": { "type": "string" },
+            "deployedAtUtc": { "type": "string", "format": "date-time" },
+            "hmacVerified": { "type": "boolean" },
+            "deliveryId": { "type": "string" }
+          }
+        },
+        "emergencyPir": {
+          "type": ["object", "null"],
+          "required": ["pirApprovedUtc", "pirApproverCanonicalId", "pirApproverDisplayName", "pirTicketKey", "pirNotes"],
+          "properties": {
+            "pirApprovedUtc": { "type": "string", "format": "date-time" },
+            "pirApproverCanonicalId": { "type": "string" },
+            "pirApproverDisplayName": { "type": "string" },
+            "pirTicketKey": { "type": "string" },
+            "pirNotes": { "type": "string" }
+          }
+        },
+        "scenarioTag": { "type": "string" },
+        "scenarioTitle": { "type": "string" }
+      }
+    }
+  }
+}
