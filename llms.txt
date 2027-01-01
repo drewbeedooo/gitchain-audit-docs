@@ -5,8 +5,8 @@
 - Full single-file AI knowledge base: https://gitchainaudit.com/llms-full.txt
 - Atom feed: https://gitchainaudit.com/feed.xml
 - Security.txt (RFC 9116): https://gitchainaudit.com/.well-known/security.txt
-- Open-source GitHub Action & CLI (MIT, zero deps, `v1.0.1`): https://github.com/drewbeedooo/gitchain-audit-action
-- Release Track: Marketplace listing `3606837506` reviews frozen `2.1.0` (`ECOHELP-205418`); `v2.2.0` (`CTRL-08`, Ed25519 window seals, expanded `eventHash`, atomic dedup, configurable Jira approval statuses) is staged in source control ready to deploy post-approval.
+- Open-source GitHub Action & CLI (MIT, zero deps, `v1.1.0`): https://github.com/drewbeedooo/gitchain-audit-action (native GitLab MR fetching, provider auto-detect, multi-env `deliveryId`, SHA-pinned commit `9a9cdd693cfc854a3a05de518991e431c058cce9`)
+- Release Track: Marketplace listing `3606837506` reviews frozen `2.1.0` (`ECOHELP-205418`); `v2.2.0` (`CTRL-08`, Ed25519 window seals with Day-1 out-of-band pinning, expanded `eventHash`, atomic dedup, Admin RBAC on sealing/PIR, configurable Jira approval statuses) is staged in source control ready to deploy post-approval.
 - Atlassian Marketplace listing (App ID `3606837506`, in review `ECOHELP-205418`): https://marketplace.atlassian.com/apps/3606837506
 - Support: `support@gitchainaudit.com` | Security: `security@gitchainaudit.com`
 
@@ -18,7 +18,7 @@
 - [Support Center](https://gitchainaudit.com/support/): Support SLA (`Mon–Fri 9:00 AM–5:00 PM PST`, 2 business days / 24h critical security), all 6 HTTP status codes, and `401`/`422`/`503` troubleshooting.
 
 ## Free Local-First Tools & Sample Artifacts
-- [Interactive CTRL-01..07 Rule Playground](https://gitchainaudit.com/tools/change-control-playground/): Test 10 adversarial SOC 2 CC8.1 / ISO 27001 A.8.32 scenarios live in your browser with zero login.
+- [Interactive CTRL-01..08 Rule Playground](https://gitchainaudit.com/tools/change-control-playground/): Test 11 adversarial SOC 2 CC8.1 / ISO 27001 A.8.32 scenarios live in your browser with zero login.
 - [SOC 2 CC8.1 Sample Exception Calculator](https://gitchainaudit.com/tools/soc2-cc8-1-sample-exception-calculator/): Exact hypergeometric probability `P(Exception >= 1) = 1 - C(N-K, n) / C(N, n)` plus dynamic seat-based spend comparison.
 - [Jira Connect EoS & Egress Risk Checker](https://gitchainaudit.com/tools/jira-connect-eos-egress-checker/): Client-side analyzer for Forge `manifest.yml` and legacy `atlassian-connect.json` checking Connect Jan 31, 2027 EoS, `remotes`, `providers`, `permissions.external`, dynamic webtriggers, and write scopes.
 - [Live Sample Offline Evidence Binder Verifier](https://gitchainaudit.com/samples/06-verify-binder-offline.html): Result-first zero-network WebCrypto verifier checking payload & evaluation/verdict hashes, Merkle proofs, Fisher-Yates seed reproducibility, asymmetric Ed25519 window seals, and optional `03`/`04` artifact SHA-256 digests.

@@ -113,6 +113,7 @@
             <tr><td><strong>4. Stale Pushes &amp; AI Agents</strong></td><td>New commit pushed after PR approval, review timestamped post-merge, or unsupervised AI merge.</td><td><code>CTRL-04</code></td></tr>
             <tr><td><strong>5. Cross-System Alias Collisions</strong></td><td><code>maya@company.com</code> approves Jira while <code>mchen-dev</code> merges Git PR.</td><td><code>CTRL-05</code></td></tr>
             <tr><td><strong>6. Cherry-Pick SHA Drift</strong></td><td>Squash merge or hotfix backport changes <code>commitSha</code> while preserving code content.</td><td><code>CTRL-06</code> (<code>gitTreeSha</code>)</td></tr>
+            <tr><td><strong>7. Unsigned Deploys &amp; Skipped CI</strong></td><td>Production deploy skips automated test suite, lacks HMAC signature, or omits build digest.</td><td><code>CTRL-08</code> (<code>v2.2.0</code> staged)</td></tr>
           </tbody>
         </table>
       </div>

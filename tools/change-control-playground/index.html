@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Interactive CTRL-01..07 Change-Control Rule Playground — GitChain Audit</title>
-  <meta name="description" content="Try 10 adversarial SOC 2 CC8.1 &amp; ISO 27001 A.8.32 scenarios live in your browser: self-approvals, stale pushes, Jira/Git alias collisions, unsupervised AI agents, scope tampering, cherry-pick gitTreeSha lineage, and 72h Emergency PIR SLAs." />
+  <title>Interactive CTRL-01..08 Change-Control Rule Playground — GitChain Audit</title>
+  <meta name="description" content="Try 11 adversarial SOC 2 CC8.1 &amp; ISO 27001 A.8.32 scenarios live in your browser: self-approvals, stale pushes, Jira/Git alias collisions, unsupervised AI agents, scope tampering, cherry-pick gitTreeSha lineage, 72h Emergency PIR SLAs, and CI test gates." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://gitchainaudit.com/tools/change-control-playground/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="GitChain Audit" />
-  <meta property="og:title" content="Interactive CTRL-01..07 Change-Control Rule Playground — GitChain Audit" />
+  <meta property="og:title" content="Interactive CTRL-01..08 Change-Control Rule Playground — GitChain Audit" />
   <meta property="og:description" content="Zero-login deterministic rule evaluator. Edit approvals, timestamps, SHAs, actor classes, and scope seals to see real-time SOC 2 CC8.1 &amp; ISO 27001 A.8.32 verdicts." />
   <meta property="og:url" content="https://gitchainaudit.com/tools/change-control-playground/" />
   <meta property="og:image" content="https://gitchainaudit.com/assets/highlight-2-controls-1840x900.png" />
@@ -37,12 +37,12 @@
     "@graph": [
       {
         "@type": "WebApplication",
-        "name": "GitChain Audit Interactive CTRL-01..07 Change-Control Rule Playground",
+        "name": "GitChain Audit Interactive CTRL-01..08 Change-Control Rule Playground",
         "url": "https://gitchainaudit.com/tools/change-control-playground/",
         "applicationCategory": "BusinessApplication",
         "operatingSystem": "Any (Client-side browser)",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "description": "Free interactive client-side simulator for GitChain Audit's deterministic SOC 2 CC8.1 and ISO 27001 A.8.32 compliance predicates (CTRL-01 through CTRL-07)."
+        "description": "Free interactive client-side simulator for GitChain Audit's deterministic SOC 2 CC8.1 and ISO 27001 A.8.32 compliance predicates (CTRL-01 through CTRL-08)."
       },
       {
         "@type": "BreadcrumbList",
@@ -73,7 +73,7 @@
 
   <main class="wrap">
     <span class="pill pill-info">100% Client-Side · Zero Login · Pure Deterministic Rules</span>
-    <h1 style="margin:10px 0 6px;">Interactive CTRL-01..07 Rule Playground</h1>
+    <h1 style="margin:10px 0 6px;">Interactive CTRL-01..08 Rule Playground</h1>
     <p class="muted" style="margin:0 0 18px;">
       Simulate real SOC 2 CC8.1 &amp; ISO 27001 A.8.32 failure modes using the exact deterministic <code>CTRL-01..08</code> predicates (including RFC 8785 JCS <code>scopeSealHash</code>). Zero data leaves your browser.
     </p>
@@ -233,6 +233,17 @@
           </select>
         </div>
         <div class="field">
+          <label for="fHmac">Webhook HMAC Verified (CTRL-08)</label>
+          <select id="fHmac">
+            <option value="true">true (timingSafeEqual passed)</option>
+            <option value="false">false (unsigned / unverified)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fDigest">Build / Container Artifact Digest (CTRL-08)</label>
+          <input id="fDigest" type="text" />
+        </div>
+        <div class="field">
           <label for="fPirStatus">Emergency PIR Status (CTRL-07)</label>
           <select id="fPirStatus">
             <option value="none">No PIR submitted yet</option>
@@ -286,6 +297,8 @@
         issueKey: 'PAY-401',
         summary: 'Add idempotency key validation to ACH settlement webhook',
         ciStatus: 'PASSED',
+        hmacVerified: 'true',
+        artifactDigest: 'sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08',
         category: 'NORMAL',
         verified: 'true',
         rollback: 'Revert commit via ArgoCD rollout undo to v4.18.2.',
@@ -329,7 +342,7 @@
       ];
 
       var fields = {
-        issueKey: 'fIssueKey', summary: 'fSummary', ciStatus: 'fCiStatus', category: 'fCategory', verified: 'fVerified', rollback: 'fRollback',
+        issueKey: 'fIssueKey', summary: 'fSummary', ciStatus: 'fCiStatus', hmacVerified: 'fHmac', artifactDigest: 'fDigest', category: 'fCategory', verified: 'fVerified', rollback: 'fRollback',
         cabId: 'fCabId', cabClass: 'fCabClass', authorId: 'fAuthorId', authorClass: 'fAuthorClass',
         revId: 'fRevId', revClass: 'fRevClass', created: 'fCreated', approved: 'fApproved',
         reviewed: 'fReviewed', merged: 'fMerged', deployed: 'fDeployed', deployerId: 'fDeployerId',
@@ -405,11 +418,13 @@
         });
 
         // CTRL-03
-        var c3 = s.rollback.length > 0 && sealA === sealD;
+        var PLACEHOLDER_RB = /^(n\/?a|none|tbd|todo|null|nil|pending|unknown|-+|\.+)$/i;
+        var hasRb = s.rollback.length >= 4 && !PLACEHOLDER_RB.test(s.rollback);
+        var c3 = hasRb && sealA === sealD;
         evals.push({
           id: 'CTRL-03', title: 'Scope Seal & Rollback', status: c3 ? 'PASS' : 'FAIL',
-          ev: c3 ? 'Scope seal intact (' + sealA.slice(0, 12) + '…) and rollback documented.' : (s.rollback.length === 0 ? 'Rollback plan is empty.' : 'Scope seal drift: approved ' + sealA.slice(0, 10) + '… vs deploy ' + sealD.slice(0, 10) + '….'),
-          rem: c3 ? 'None required.' : 'Re-submit modified ticket scope for fresh CAB approval before deploy.'
+          ev: c3 ? 'Scope seal intact (' + sealA.slice(0, 12) + '…) and rollback documented.' : (!hasRb ? (s.rollback.length === 0 ? 'Rollback plan is empty.' : 'Rollback plan is a placeholder or too short ("' + s.rollback + '").') : 'Scope seal drift: approved ' + sealA.slice(0, 10) + '… vs deploy ' + sealD.slice(0, 10) + '….'),
+          rem: c3 ? 'None required.' : 'Document concrete rollback steps (not N/A, TBD, or none) and re-submit modified ticket scope for fresh CAB approval before deploy.'
         });
 
         // CTRL-04
@@ -468,13 +483,17 @@
         evals.push({ id: 'CTRL-07', title: '72h Emergency PIR SLA', status: c7Status, ev: c7Ev, rem: c7Rem });
 
         // CTRL-08
-        var c8 = s.ciStatus === 'PASSED';
+        var c8Reasons = [];
+        if (s.hmacVerified !== 'true') c8Reasons.push('hmacVerified=false');
+        if (s.ciStatus !== 'PASSED') c8Reasons.push('ciStatus=' + s.ciStatus);
+        if (!s.artifactDigest) c8Reasons.push('artifactDigest is empty');
+        var c8 = c8Reasons.length === 0;
         evals.push({
           id: 'CTRL-08',
-          title: 'CI Test Gate & Signed Deploy',
+          title: 'CI Test Gate, HMAC & Artifact Digest',
           status: c8 ? 'PASS' : 'FAIL',
-          ev: c8 ? 'CI tests PASSED, webhook HMAC verified, artifact digest recorded.' : 'Deployment integrity gate failed: ciStatus=' + s.ciStatus + ' (must be PASSED).',
-          rem: c8 ? 'None required.' : 'Require passing automated CI checks before promoting to production.'
+          ev: c8 ? 'CI tests PASSED, webhook HMAC verified, and artifact digest recorded (' + s.artifactDigest.slice(0, 18) + '…).' : 'Deployment integrity gate failed: ' + c8Reasons.join('; ') + '.',
+          rem: c8 ? 'None required.' : 'Require passing automated CI checks, HMAC-signed webhook delivery, and an immutable artifactDigest before promoting to production.'
         });
 
         var failCount = evals.filter(function (e) { return e.status === 'FAIL'; }).length;

@@ -69,19 +69,19 @@
       <div class="card">
         <h2>Audit Population Parameters</h2>
         <div style="margin-bottom:16px;">
-          <label style="font-weight:700;display:flex;justify-content:space-between;">
+          <label for="popN" style="font-weight:700;display:flex;justify-content:space-between;">
             <span>Total Production Merges (N)</span><span id="nVal">500</span>
           </label>
           <input id="popN" type="range" min="50" max="2000" step="25" value="500" style="width:100%;" />
         </div>
         <div style="margin-bottom:16px;">
-          <label style="font-weight:700;display:flex;justify-content:space-between;">
+          <label for="defK" style="font-weight:700;display:flex;justify-content:space-between;">
             <span>Unlinked / SoD-Failing Changes (K)</span><span id="kVal">15</span>
           </label>
           <input id="defK" type="range" min="0" max="100" step="1" value="15" style="width:100%;" />
         </div>
         <div style="margin-bottom:16px;">
-          <label style="font-weight:700;display:flex;justify-content:space-between;">
+          <label for="sampN" style="font-weight:700;display:flex;justify-content:space-between;">
             <span>Selected Sample Size (n)</span><span id="sVal">25</span>
           </label>
           <input id="sampN" type="range" min="10" max="60" step="1" value="25" style="width:100%;" />
@@ -96,10 +96,10 @@
       <div class="card">
         <h2>Annual Spend Context (Scope Caveat Included)</h2>
         <div style="margin-bottom:12px;">
-          <label style="font-weight:700;display:flex;justify-content:space-between;">
+          <label for="seatN" style="font-weight:700;display:flex;justify-content:space-between;">
             <span>Your Jira Cloud Seats (for GitChain Audit)</span><span id="seatVal">250 seats</span>
           </label>
-          <input id="seatN" type="range" min="10" max="1000" step="10" value="250" style="width:100%;" />
+          <input id="seatN" type="range" min="10" max="2500" step="10" value="250" style="width:100%;" />
         </div>
         <div id="bars" style="display:flex;flex-direction:column;gap:12px;"></div>
         <div class="callout" style="margin-top:14px;font-size:12.5px;">
@@ -143,6 +143,7 @@
         var m = s <= 10 ? 29 : Math.min(s, 100) * 3.01;
         if (s > 100) m += Math.min(s - 100, 150) * 1.35;
         if (s > 250) m += Math.min(s - 250, 750) * 0.65;
+        if (s > 1000) m += Math.min(s - 1000, 1500) * 0.55;
         return Math.round(m * 10);
       }
 

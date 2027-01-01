@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>GitChain Audit — Zero-Egress SOC 2 &amp; ISO 27001 Evidence for Jira Cloud</title>
-  <meta name="description" content="100% zero-egress, Runs on Atlassian Forge app for Jira Cloud. Link every Jira CAB approval to Git commits, gitTreeSha lineage, PR reviews, and HMAC-verified CI/CD deploys with deterministic CTRL-01..07 checks and offline Merkle-proof CPA binders." />
+  <meta name="description" content="100% zero-egress, Runs on Atlassian Forge app for Jira Cloud. Link every Jira CAB approval to Git commits, gitTreeSha lineage, PR reviews, and HMAC-verified CI/CD deploys with deterministic CTRL-01..08 checks and offline Merkle-proof CPA binders." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://gitchainaudit.com/" />
   <link rel="alternate" type="text/plain" href="https://gitchainaudit.com/llms.txt" title="LLMs.txt" />
@@ -19,7 +19,7 @@
   <meta property="og:image:height" content="600" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="GitChain Audit — Zero-Egress SOC 2 &amp; ISO 27001 Evidence for Jira Cloud" />
-  <meta name="twitter:description" content="Runs on Atlassian cryptographic Git-to-Jira change-control ledger with deterministic CTRL-01..07 checks and offline WebCrypto verifier." />
+  <meta name="twitter:description" content="Runs on Atlassian cryptographic Git-to-Jira change-control ledger with deterministic CTRL-01..08 checks and offline WebCrypto verifier." />
   <meta name="twitter:image" content="https://gitchainaudit.com/assets/hero-banner-960x600.png" />
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" href="./assets/logo-144.png" />
@@ -58,7 +58,7 @@
         },
         "featureList": [
           "100% zero-egress Runs on Atlassian Forge architecture",
-          "Deterministic CTRL-01 through CTRL-07 SOC 2 CC8.1 & ISO 27001 A.8.32 rules",
+          "Deterministic CTRL-01 through CTRL-08 SOC 2 CC8.1 & ISO 27001 A.8.32 rules",
           "Cross-system Jira/Git identity mapping with emailSha256 PII minimization",
           "Cherry-pick and squash-merge gitTreeSha lineage verification",
           "72-hour Emergency break-glass PIR SLA watchdog",
@@ -163,7 +163,7 @@
 
     <section class="card">
       <h2>Six Forensic Audit Gaps GitChain Audit Closes Deterministically</h2>
-      <p class="muted" style="margin:0 0 14px;">Pure TypeScript predicates (<code>CTRL-01</code> through <code>CTRL-07</code>) — 100% reproducible across every audit sample.</p>
+      <p class="muted" style="margin:0 0 14px;">Pure TypeScript predicates (<code>CTRL-01</code> through <code>CTRL-08</code>; <code>CTRL-08</code> staged in <code>v2.2.0</code>) — 100% reproducible across every audit sample.</p>
       <div class="grid-3">
         <div>
           <h3>1. Orphaned Hotfixes &amp; Typos</h3>
@@ -202,7 +202,7 @@
         </figure>
         <figure class="showcase-item" style="margin:0;">
           <img src="./assets/highlight-2-controls-1840x900.png" alt="Immutable change ledger showing deterministic CTRL-01 through CTRL-07 checks and identity map" width="1840" height="900" loading="lazy" />
-          <figcaption class="showcase-cap"><strong>2. Deterministic CTRL-01..07 Ledger:</strong> Catches orphaned hotfixes, Jira/Git alias collisions, unsupervised AI agents, scope tampering, cherry-pick <code>gitTreeSha</code> drift, and 72h Emergency PIR SLAs.</figcaption>
+          <figcaption class="showcase-cap"><strong>2. Deterministic CTRL-01..08 Ledger:</strong> Catches orphaned hotfixes, Jira/Git alias collisions, unsupervised AI agents, scope tampering, cherry-pick <code>gitTreeSha</code> drift, 72h Emergency PIR SLAs, and CI test gate failures (<code>CTRL-08</code> staged in <code>v2.2.0</code>).</figcaption>
         </figure>
         <figure class="showcase-item" style="margin:0;">
           <img src="./assets/highlight-3-offline-binder-1840x900.png" alt="6-artifact offline CPA Evidence Binder ZIP and WebCrypto Merkle proof verifier" width="1840" height="900" loading="lazy" />
@@ -217,7 +217,7 @@
       <div class="grid-3">
         <div class="step-card">
           <h3>Interactive Rule Playground</h3>
-          <p class="muted" style="margin:0 0 10px;">Run 10 adversarial SOC 2 CC8.1 scenarios live (self-approval, stale push, alias collision, AI agent, scope tamper, cherry-pick, 72h PIR).</p>
+          <p class="muted" style="margin:0 0 10px;">Run 11 adversarial SOC 2 CC8.1 scenarios live (self-approval, stale push, alias collision, AI agent, scope tamper, cherry-pick, 72h PIR, CI gate).</p>
           <a class="btn btn-sm btn-primary" href="./tools/change-control-playground/">Launch Playground →</a>
         </div>
         <div class="step-card">
@@ -323,7 +323,7 @@
             <span>Jira Cloud Seats</span>
             <span id="seatOut">250 seats</span>
           </label>
-          <input id="seatSlider" type="range" min="10" max="1000" step="10" value="250" style="width:100%;margin-top:8px;" />
+          <input id="seatSlider" type="range" min="10" max="2500" step="10" value="250" style="width:100%;margin-top:8px;" />
         </div>
         <div class="grid-2">
           <div class="kpi">
@@ -398,6 +398,7 @@
         var m = s <= 10 ? 29 : Math.min(s, 100) * 3.01;
         if (s > 100) m += Math.min(s - 100, 150) * 1.35;
         if (s > 250) m += Math.min(s - 250, 750) * 0.65;
+        if (s > 1000) m += Math.min(s - 1000, 1500) * 0.55;
         document.getElementById('seatOut').textContent = s.toLocaleString() + ' seats';
         document.getElementById('moOut').textContent = fmtMoney(m);
         document.getElementById('yrOut').textContent = '$' + Math.round(m * 10).toLocaleString();

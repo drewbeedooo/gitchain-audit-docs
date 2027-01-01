@@ -68,8 +68,8 @@
       <div class="grid-3">
         <div class="step-card">
           <div class="step-num">1</div>
-          <h3>Get Trigger URL &amp; Secret</h3>
-          <p class="muted" style="margin:0;">Open your Jira project &rarr; <strong>Immutable Change Ledger &amp; Auditor Export</strong> &rarr; Admin Setup. Save a <code>&ge;16</code>-char <code>webhookHmacSecret</code> and copy the Static Web Trigger URL.</p>
+          <h3>Secrets &amp; Day-1 Key Pin</h3>
+          <p class="muted" style="margin:0;">Open your Jira project &rarr; <strong>Immutable Change Ledger &amp; Auditor Export</strong> &rarr; Admin Setup. Save <code>&ge;16</code>-char <code>webhookHmacSecret</code> <strong>and</strong> <code>ledgerSigningKey</code>, copy the Static Web Trigger URL, and record your <strong>Day-1 Pinned Ed25519 Public Key</strong> out-of-band in your SOC 2 policy/Git repo. Optional: customize Jira approval statuses (<code>configureApprovalStatuses</code>) and add <code>Rollback Plan: &lt;steps&gt;</code> on tickets.</p>
         </div>
         <div class="step-card">
           <div class="step-num">2</div>
@@ -83,7 +83,7 @@
         </div>
       </div>
       <div class="callout" style="margin:12px 0 0;">
-        <strong>Identity Mapping Prefix:</strong> In the Auditor Console (<code>identity-map</code>), enter Git handles with the <strong><code>github:&lt;login&gt;</code></strong> prefix (e.g., <code>github:mchen-dev</code>) so cross-system <code>CTRL-04</code> / <code>CTRL-05</code> checks match cleanly.
+        <strong>Identity Mapping Prefixes (case-insensitive in <code>v2.2.0</code>):</strong> In the Auditor Console (<code>identity-map</code>), enter Git handles with the auto-detected provider prefix — <strong><code>github:&lt;login&gt;</code></strong>, <strong><code>gitlab:&lt;login&gt;</code></strong>, <strong><code>bitbucket:&lt;login&gt;</code></strong>, or <strong><code>ado:&lt;login&gt;</code></strong> (e.g., <code>github:mchen-dev</code>) — so cross-system <code>CTRL-04</code> / <code>CTRL-05</code> checks match cleanly.
       </div>
       <div class="btn-row" style="margin-top:14px;">
         <a class="btn btn-primary" href="https://github.com/drewbeedooo/gitchain-audit-action" target="_blank" rel="noopener">Open-Source GitHub Action (MIT) ↗</a>
@@ -94,9 +94,9 @@
 
     <div class="card">
       <span class="pill pill-ok" style="margin-bottom:8px;">Recommended · Zero Glue Code</span>
-      <h2>Drop-In GitHub Action (<code>drewbeedooo/gitchain-audit-action@v1</code>)</h2>
+      <h2>Drop-In GitHub Action (<code>drewbeedooo/gitchain-audit-action</code> <code>v1.1.0</code>)</h2>
       <p class="muted" style="margin:0 0 10px;">
-        Zero-dependency Node.js 24 MIT action that extracts <code>commitSha</code>, <code>gitTreeSha</code>, Jira key, PR metadata, and latest review approval inside your runner, signs with timestamped HMAC-SHA256, and retries on <code>503</code>.
+        Zero-dependency Node.js 24 MIT action that extracts <code>commitSha</code>, <code>gitTreeSha</code>, Jira key, PR metadata, and latest review approval inside your runner, signs with timestamped HMAC-SHA256, includes the environment slug in default <code>deliveryId</code> (preventing multi-env staging&rarr;prod replay collisions), and retries on <code>503</code>. Enterprise teams should pin the exact 40-char commit SHA below (<code>@v1</code> also points to <code>v1.1.0</code>).
       </p>
       <div class="code-wrap">
         <button class="copy-btn" type="button" data-copy="action-dropin">Copy</button>
@@ -113,11 +113,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 2 }
-      - uses: drewbeedooo/gitchain-audit-action@v1
+      - uses: drewbeedooo/gitchain-audit-action@9a9cdd693cfc854a3a05de518991e431c058cce9 # v1.1.0
         with:
           webtrigger-url: ${{ secrets.GITCHAIN_WEBTRIGGER_URL }}
           webhook-secret: ${{ secrets.GITCHAIN_WEBHOOK_SECRET }}
-          window-id: WIN-2026-Q4-PROD</div>
+          window-id: WIN-2026-Q4-PROD
+          ci-status: PASSED</div>
       </div>
     </div>
 
@@ -268,15 +269,15 @@ jobs:
           GITCHAIN_WINDOW_ID: WIN-2026-Q4-PROD
           GITCHAIN_CI_STATUS: PASSED
         run: |
-          curl -fsSL https://raw.githubusercontent.com/drewbeedooo/gitchain-audit-action/v1.0.1/src/emit.mjs -o emit.mjs
-          echo "164f07d6c186b6ed42b54a120b594156b9320d79da0b254c0acac0d253d1c71f  emit.mjs" | sha256sum -c -
+          curl -fsSL https://raw.githubusercontent.com/drewbeedooo/gitchain-audit-action/v1.1.0/src/emit.mjs -o emit.mjs
+          echo "44ddfd7dd1a3bc7c1982ae11de59470b2a0c36b48b4767432030a3649226dcfd  emit.mjs" | sha256sum -c -
           node emit.mjs</div>
       </div>
     </div>
 
     <div class="card">
-      <h2>2. GitLab CI (Merge Trains)</h2>
-      <p class="muted" style="margin:0 0 8px;">Downloads <code>src/emit.mjs</code> (<code>v1.0.1</code>), verifies its exact <strong>SHA-256 checksum</strong> before executing, and accepts optional <code>GITCHAIN_PR_*</code> / <code>GITCHAIN_REVIEW_*</code> env vars for MR metadata (see <a href="https://github.com/drewbeedooo/gitchain-audit-action" target="_blank" rel="noopener">README</a>).</p>
+      <h2>2. GitLab CI (Native MR &amp; Approval Fetching)</h2>
+      <p class="muted" style="margin:0 0 8px;">Downloads <code>src/emit.mjs</code> (<code>v1.1.0</code>), verifies its exact <strong>SHA-256 checksum</strong> before executing, auto-detects the <code>gitlab:&lt;username&gt;</code> prefix, and automatically fetches the merged MR and approvers when <code>GITLAB_TOKEN</code> (or <code>CI_JOB_TOKEN</code>) is present (see <a href="https://github.com/drewbeedooo/gitchain-audit-action" target="_blank" rel="noopener">README</a> for manual env overrides).</p>
       <div class="code-wrap">
         <button class="copy-btn" type="button" data-copy="gl-yml">Copy</button>
         <div class="code" id="gl-yml">emit_gitchain_evidence:
@@ -284,9 +285,15 @@ jobs:
   image: node:24-alpine
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  variables:
+    GITCHAIN_WINDOW_ID: "WIN-2026-Q4-PROD"
+    GITCHAIN_ENVIRONMENT: "production"
+    GITCHAIN_CI_STATUS: "PASSED"
+    # Optional explicit delivery ID for multi-env pipelines:
+    # DELIVERY_ID: "gl-$CI_PIPELINE_ID-$GITCHAIN_ENVIRONMENT-$CI_COMMIT_SHORT_SHA"
   script:
-    - curl -fsSL https://raw.githubusercontent.com/drewbeedooo/gitchain-audit-action/v1.0.1/src/emit.mjs -o emit.mjs
-    - echo "164f07d6c186b6ed42b54a120b594156b9320d79da0b254c0acac0d253d1c71f  emit.mjs" | sha256sum -c -
+    - curl -fsSL https://raw.githubusercontent.com/drewbeedooo/gitchain-audit-action/v1.1.0/src/emit.mjs -o emit.mjs
+    - echo "44ddfd7dd1a3bc7c1982ae11de59470b2a0c36b48b4767432030a3649226dcfd  emit.mjs" | sha256sum -c -
     - node emit.mjs</div>
       </div>
     </div>
@@ -302,8 +309,8 @@ jobs:
           name: Emit Signed GitChain Evidence
           image: node:24-alpine
           script:
-            - curl -fsSL https://raw.githubusercontent.com/drewbeedooo/gitchain-audit-action/v1.0.1/src/emit.mjs -o emit.mjs
-            - echo "164f07d6c186b6ed42b54a120b594156b9320d79da0b254c0acac0d253d1c71f  emit.mjs" | sha256sum -c -
+            - curl -fsSL https://raw.githubusercontent.com/drewbeedooo/gitchain-audit-action/v1.1.0/src/emit.mjs -o emit.mjs
+            - echo "44ddfd7dd1a3bc7c1982ae11de59470b2a0c36b48b4767432030a3649226dcfd  emit.mjs" | sha256sum -c -
             - node emit.mjs</div>
       </div>
     </div>
@@ -316,8 +323,8 @@ jobs:
   - task: NodeTool@0
     inputs: { versionSpec: '24.x' }
   - script: |
-      curl -fsSL https://raw.githubusercontent.com/drewbeedooo/gitchain-audit-action/v1.0.1/src/emit.mjs -o emit.mjs
-      echo "164f07d6c186b6ed42b54a120b594156b9320d79da0b254c0acac0d253d1c71f  emit.mjs" | sha256sum -c -
+      curl -fsSL https://raw.githubusercontent.com/drewbeedooo/gitchain-audit-action/v1.1.0/src/emit.mjs -o emit.mjs
+      echo "44ddfd7dd1a3bc7c1982ae11de59470b2a0c36b48b4767432030a3649226dcfd  emit.mjs" | sha256sum -c -
       node emit.mjs
     env:
       GITCHAIN_WEBTRIGGER_URL: $(GITCHAIN_WEBTRIGGER_URL)

@@ -23,8 +23,8 @@ GitChain Audit is a **100% zero-egress, Runs on Atlassian** pure Forge app for *
   - `402 {"error":"active_marketplace_license_required"}` (`unlicensed`)
   - `422 {"error":"schema_validation_failed"}` (`invalid-payload`)
   - `503 {"error":"ledger_contention_retry"}` (`conflict-retry`)
-- **Open-Source GitHub Action & CLI (MIT, zero deps):** https://github.com/drewbeedooo/gitchain-audit-action (`v1.0.1`, `uses: drewbeedooo/gitchain-audit-action@v1`) — RFC 8785 JCS `scopeSealHash`, paginated PR review resolution (revokes `CHANGES_REQUESTED`/`DISMISSED`), `ciStatus` (`CTRL-08`).
-- **Release Track Note:** Marketplace review `ECOHELP-205418` evaluates frozen build `2.1.0` (Build `2001000`). All `v2.2.0` upgrades documented below (`CTRL-08`, Ed25519 window seals, expanded `eventHash`, atomic `FAIL_IF_EXISTS` dedup, ADF newline parsing, configurable approval statuses) are complete in source control and queued to deploy right after approval.
+- **Open-Source GitHub Action & CLI (MIT, zero deps):** https://github.com/drewbeedooo/gitchain-audit-action (`v1.1.0`, commit `9a9cdd693cfc854a3a05de518991e431c058cce9`, `@v1` updated) — RFC 8785 JCS `scopeSealHash`, paginated PR review resolution (revokes `CHANGES_REQUESTED`/`DISMISSED`), native GitLab MR/approval fetching (`GITLAB_TOKEN` / `CI_JOB_TOKEN`), auto-detected provider prefix (`github:`/`gitlab:`/`bitbucket:`/`ado:`), environment slug in default `deliveryId`, 15s fetch timeouts, empty default `rollbackPlan`, and `ciStatus` (`CTRL-08`).
+- **Release Track Note:** Marketplace review `ECOHELP-205418` evaluates frozen build `2.1.0` (Build `2001000`). All `v2.2.0` upgrades documented below (`CTRL-08`, Ed25519 window seals with Day-1 out-of-band pinning, expanded `eventHash`, atomic `FAIL_IF_EXISTS` dedup, Admin RBAC on `sealReleaseWindow`/`submitEmergencyPir`, ADF newline parsing, configurable approval statuses, case-insensitive identity map) are complete in source control and queued to deploy right after approval.
 - **Security.txt (RFC 9116):** https://gitchainaudit.com/.well-known/security.txt
 - **Interactive Rule Playground:** https://gitchainaudit.com/tools/change-control-playground/
 - **Guides:** https://gitchainaudit.com/guides/soc2-cc8-1-jira-git-audit-guide/ and https://gitchainaudit.com/guides/jira-connect-eos-2027-forge-migration/
@@ -34,10 +34,10 @@ GitChain Audit is a **100% zero-egress, Runs on Atlassian** pure Forge app for *
 - **Data Minimization:** Identity mappings store one-way SHA-256 digests (`emailSha256`) rather than raw email addresses. Secrets live strictly in `kvs.setSecret` (requiring Jira `ADMINISTER` check via `asUser()`). Raw webhook bodies, secrets, and PII are never logged.
 - **Data Residency:** Inherits Atlassian Forge Data Residency regions automatically (US, EU, Germany, UK, Australia, Canada, Japan, Singapore, South Korea, India, Switzerland).
 
-## 3. Deterministic Control Matrix (`CTRL-01` through `CTRL-07`)
+## 3. Deterministic Control Matrix (`CTRL-01` through `CTRL-08`)
 - **`CTRL-01` — Authoritative Jira Issue Spine** (`SOC 2 CC8.1`, `ISO 27001 A.8.32`): `linkedJiraIssueIds.length >= 1 && tenantIssueVerified === true`. Catches orphaned hotfixes and typo Jira keys.
 - **`CTRL-02` — Pre-Merge Causal Approval Timing** (`SOC 2 CC8.1`, `ISO 27001 A.8.32`): `(changeCategory === 'EMERGENCY' && prMerged <= deployed) || (created <= approved < prMerged <= deployed)` in UTC. Catches retroactive approvals and invalid merge/deploy ordering.
-- **`CTRL-03` — Post-Approval Scope Seal & Rollback Plan** (`SOC 2 CC8.1`): `approvedScopeSealHash === currentScopeSealHashAtDeploy && rollbackPlan.length > 0`. Catches post-CAB ticket scope tampering and missing rollback plans.
+- **`CTRL-03` — Post-Approval Scope Seal & Rollback Plan** (`SOC 2 CC8.1`, `ISO 27001 A.8.32`): `approvedScopeSealHash === currentScopeSealHashAtDeploy === SHA256(JCS(summary,description,rollbackPlan)) && rollbackPlan.length >= 4` (non-placeholder; rejects `N/A`, `TBD`, `none`, `-`). Catches post-CAB ticket scope tampering and missing/placeholder rollback plans.
 - **`CTRL-04` — Independent PR Review SoD & Head SHA Freshness** (`SOC 2 CC8.1`, `ISO 27001 A.8.32`): `reviewState === 'APPROVED' && reviewer !== author && reviewer=HUMAN && author!=='UNSUPERVISED_AGENT' && reviewedHeadSha === prHeadShaAtMerge && reviewedAtUtc <= prMergedAtUtc`. Catches self-reviews, stale reviews after post-approval pushes, retroactive post-merge reviews, and unsupervised AI coding agent merges.
 - **`CTRL-05` — Cross-System Business/CAB Approval SoD** (`SOC 2 CC8.1`): `approver=HUMAN && approverCanonicalId !== authorCanonicalId && approverCanonicalId !== deployerCanonicalId`. Catches Jira/Git alias collisions using canonical identity maps.
 - **`CTRL-06` — Release Artifact & Cherry-Pick Tree-SHA Lineage** (`SOC 2 CC8.1`, `ISO 27001 A.8.32`): `deployedCommitSha === prMergeSha || deployedGitTreeSha === approvedPrTreeSha || verifiedCherryPickInLedger(sourceSha)`. Handles squash merges and cherry-picked backports deterministically.
@@ -61,7 +61,7 @@ Note on zero-egress trust boundary: Jira attributes are verified authoritatively
 JSON Schema: https://gitchainaudit.com/docs/cicd-blueprints/webhook-payload.schema.json
 Top-level fields:
 - `deliveryId` (string, 4–128 chars, unique per delivery for 7-day replay dedup)
-- `eventType` (`CHANGE_DEPLOYED` | `PIR_SLA_BREACHED` | `PIR_APPROVED` | `SCOPE_TAMPER_DETECTED` | `MANUAL_VERIFICATION`, default `CHANGE_DEPLOYED`)
+- `eventType` (`CHANGE_DEPLOYED` only — inbound webhooks reject non-`CHANGE_DEPLOYED` event types with `422`)
 - `windowId` (string, 2–64 chars)
 - `payload` object containing 5 required stage objects:
   - `jiraSpine`
