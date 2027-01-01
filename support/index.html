@@ -14,6 +14,7 @@
   <meta property="og:url" content="https://gitchainaudit.com/support/" />
   <meta property="og:image" content="https://gitchainaudit.com/assets/hero-banner-960x600.png" />
   <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" href="../assets/logo-144.png" />
   <link rel="stylesheet" href="../assets/style.css" />
   <script type="application/ld+json">
@@ -106,9 +107,9 @@
     <div class="card">
       <h2>Self-Service Resources</h2>
       <ul>
-        <li><strong><code>CTRL-05</code> Identity Mapping:</strong> Map Jira Account IDs to Git handles inside the Auditor Console. Email addresses are hashed via SHA-256 locally before storage.</li>
-        <li><strong>Offline CPA Verification:</strong> Open <code>06-verify-binder-offline.html</code> from any exported Evidence Binder ZIP in any modern browser with zero network access.</li>
-        <li><strong>Current Release:</strong> Version <code>2.1.0</code> (Build <code>2001000</code>, Forge <code>nodejs24.x</code>, submitted under Marketplace App ID <code>3606837506</code>).</li>
+        <li><strong>Debugging <code>401</code> / <code>422</code> Static Web Triggers:</strong> Because static responses hide details from external callers, Jira/Forge admins can inspect zero-PII diagnostic lines (<code>webhook_401 reason=...</code> and <code>webhook_422 paths=...</code>) in Atlassian Developer Console &rarr; <strong>Logs</strong> (or <code>forge logs -e production</code>). Raw bodies, secrets, and emails are never logged.</li>
+        <li><strong><code>CTRL-05</code> Identity Mapping:</strong> Map Jira Account IDs to Git handles using the <strong><code>github:&lt;login&gt;</code></strong> prefix inside the Auditor Console. Email addresses are hashed via SHA-256 locally before storage.</li>
+        <li><strong>Release Tracks:</strong> Submitted Marketplace build <code>2.1.0</code> (Build <code>2001000</code>, <code>ECOHELP-205418</code>) is frozen during Atlassian review. <code>v2.2.0</code> (Ed25519 seals, <code>CTRL-08</code>, expanded <code>eventHash</code>, atomic dedup, configurable approval statuses) is staged in source control for immediate post-approval release.</li>
       </ul>
       <div class="btn-row" style="margin-top:14px;">
         <a class="btn btn-primary" href="../docs/cicd-blueprints/">CI/CD Webhook Blueprints</a>
@@ -122,11 +123,15 @@
     <div class="footer-inner">
       <div><strong>GitChain Audit</strong> · Zero-Egress Change Ledger for Jira Cloud</div>
       <div class="footer-links">
+        <a href="../guides/soc2-cc8-1-jira-git-audit-guide/">CC8.1 Guide</a>
+        <a href="../guides/jira-connect-eos-2027-forge-migration/">Connect EoS Guide</a>
+        <a href="https://github.com/drewbeedooo/gitchain-audit-action" target="_blank" rel="noopener">GitHub Action ↗</a>
         <a href="./">Support</a>
         <a href="../security/">Security &amp; Trust</a>
         <a href="../legal/privacy/">Privacy Policy</a>
         <a href="../legal/terms/">Terms of Service</a>
         <a href="../llms.txt">llms.txt</a>
+        <a href="../feed.xml">Atom</a>
       </div>
     </div>
   </footer>

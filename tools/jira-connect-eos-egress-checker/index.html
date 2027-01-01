@@ -14,6 +14,7 @@
   <meta property="og:url" content="https://gitchainaudit.com/tools/jira-connect-eos-egress-checker/" />
   <meta property="og:image" content="https://gitchainaudit.com/assets/highlight-1-zero-egress-1840x900.png" />
   <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" href="../../assets/logo-144.png" />
   <link rel="stylesheet" href="../../assets/style.css" />
   <script type="application/ld+json">
@@ -101,11 +102,15 @@
     <div class="footer-inner">
       <div><strong>GitChain Audit</strong> · Zero-Egress Change Ledger for Jira Cloud</div>
       <div class="footer-links">
+        <a href="../../guides/soc2-cc8-1-jira-git-audit-guide/">CC8.1 Guide</a>
+        <a href="../../guides/jira-connect-eos-2027-forge-migration/">Connect EoS Guide</a>
+        <a href="https://github.com/drewbeedooo/gitchain-audit-action" target="_blank" rel="noopener">GitHub Action ↗</a>
         <a href="../../support/">Support</a>
         <a href="../../security/">Security &amp; Trust</a>
         <a href="../../legal/privacy/">Privacy Policy</a>
         <a href="../../legal/terms/">Terms of Service</a>
         <a href="../../llms.txt">llms.txt</a>
+        <a href="../../feed.xml">Atom</a>
       </div>
     </div>
   </footer>
@@ -122,21 +127,25 @@
       }
       function analyze() {
         var txt = stripYamlComments(box.value || '');
-        var isConnect = /"authentication"\s*:|"baseUrl"\s*:|connectModules\s*:/i.test(txt);
-        var hasRemotes = /^\s*remotes\s*:/m.test(txt);
-        var hasProviders = /^\s*providers\s*:/m.test(txt);
-        var hasExternal = /^\s*external\s*:/m.test(txt) || /fetch\s*:\s*[\r\n]+\s*(backend|client|frontend)/m.test(txt) || /^\s*(analytics|images|scripts|frames)\s*:/m.test(txt) || isConnect;
+        var isConnect = /"authentication"\s*:|connectModules\s*:/i.test(txt) || (/"baseUrl"\s*:/i.test(txt) && /"scopes"\s*:|"key"\s*:/i.test(txt));
+        var hasRemotes = /^\s*remotes\s*:\s*\r?\n\s*-/m.test(txt);
+        var hasProviders = /^\s*providers\s*:\s*\r?\n\s+\S/m.test(txt);
+        var hasExternal = /^\s*external\s*:\s*\r?\n\s+\S/m.test(txt) ||
+          /fetch\s*:\s*[\r\n]+\s*(backend|client|frontend)/m.test(txt) ||
+          /"fetch"\s*:/i.test(txt) ||
+          /^\s*(analytics|images|scripts|frames|fonts|styles|media)\s*:\s*\r?\n\s*-/m.test(txt) ||
+          isConnect;
         var hasDynamic = /type:\s*dynamic\b/m.test(txt);
         var hasWrite = /write:jira-work|manage:jira|"WRITE"|"ADMIN"/i.test(txt);
         var hasUserAccess = /userAccess:\s*true/i.test(txt);
 
         var checks = [
-          ['Connect EoS (Jan 31, 2027)', !isConnect, isConnect ? 'Connect descriptor/modules detected (EoS & migration risk)' : 'Pure Forge'],
-          ['Zero Forge Remotes / Providers', !hasRemotes && !hasProviders, (hasRemotes || hasProviders) ? 'Remotes or external providers disqualify Runs on Atlassian' : 'None declared'],
-          ['Zero External Egress', !hasExternal, isConnect ? 'Connect apps run externally on vendor baseUrl (data leaves Atlassian Cloud)' : (hasExternal ? 'permissions.external egress breaks zero-egress guarantee' : 'None declared')],
-          ['Static Web Triggers Only', !hasDynamic, hasDynamic ? 'type: dynamic disqualifies Runs on Atlassian' : 'Compliant'],
-          ['No Write/Admin Mutation Scopes', !hasWrite, hasWrite ? 'Includes Jira write/admin mutation scopes' : 'Read-only Jira scopes'],
-          ['Reversible Site Billing', !hasUserAccess, hasUserAccess ? 'access.userAccess: true is irreversible' : 'Standard site-wide']
+          ['Connect EoS (Jan 31, 2027)', !isConnect, isConnect ? 'Connect descriptor/modules detected (EoS & migration risk)' : 'Pure Forge', null],
+          ['Zero Forge Remotes / Providers', !hasRemotes && !hasProviders, (hasRemotes || hasProviders) ? 'Non-empty remotes or external providers disqualify Runs on Atlassian' : 'None declared', null],
+          ['Zero External Egress', !hasExternal, isConnect ? 'Connect apps run externally on vendor baseUrl (data leaves Atlassian Cloud)' : (hasExternal ? 'permissions.external egress breaks zero-egress guarantee' : 'None declared'), null],
+          ['Static Web Triggers Only', !hasDynamic, hasDynamic ? 'type: dynamic disqualifies Runs on Atlassian' : 'Compliant', null],
+          ['No Write/Admin Mutation Scopes', !hasWrite, hasWrite ? 'Includes Jira write/admin mutation scopes' : 'Read-only Jira scopes', null],
+          ['Reversible Site Billing', !hasUserAccess, isConnect ? 'N/A (Legacy Connect descriptor)' : (hasUserAccess ? 'access.userAccess: true is irreversible' : 'Standard site-wide'), isConnect ? 'N/A' : null]
         ];
 
         var fails = checks.filter(function (c) { return !c[1]; }).length;
@@ -145,9 +154,8 @@
           : '<span class="pill pill-bad">' + fails + ' RISK(S) DETECTED — REVIEW BEFORE JAN 31, 2027</span>';
 
         document.getElementById('rows').innerHTML = checks.map(function (c) {
-          return '<tr><td><strong>' + c[0] + '</strong></td><td><span class="pill ' +
-            (c[1] ? 'pill-ok' : 'pill-bad') + '">' + (c[1] ? 'PASS' : 'RISK') +
-            '</span></td><td>' + c[2] + '</td></tr>';
+          var badge = c[3] ? '<span class="pill pill-info">' + c[3] + '</span>' : '<span class="pill ' + (c[1] ? 'pill-ok' : 'pill-bad') + '">' + (c[1] ? 'PASS' : 'RISK') + '</span>';
+          return '<tr><td><strong>' + c[0] + '</strong></td><td>' + badge + '</td><td>' + c[2] + '</td></tr>';
         }).join('');
       }
 

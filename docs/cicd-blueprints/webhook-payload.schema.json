@@ -9,7 +9,7 @@
     "deliveryId": { "type": "string", "minLength": 4, "maxLength": 128 },
     "eventType": {
       "type": "string",
-      "enum": ["CHANGE_DEPLOYED", "PIR_SLA_BREACHED", "PIR_APPROVED", "SCOPE_TAMPER_DETECTED", "MANUAL_VERIFICATION"],
+      "enum": ["CHANGE_DEPLOYED"],
       "default": "CHANGE_DEPLOYED"
     },
     "windowId": { "type": "string", "minLength": 2, "maxLength": 64, "default": "WIN-2026-Q4-PROD" },
@@ -94,7 +94,7 @@
             "reviewerActorClass": { "type": "string", "enum": ["HUMAN", "BOT", "SUPERVISED_AGENT", "UNSUPERVISED_AGENT"] },
             "reviewState": { "type": "string", "enum": ["APPROVED", "CHANGES_REQUESTED", "PENDING", "NONE"] },
             "reviewedHeadSha": { "type": "string" },
-            "reviewedAtUtc": { "type": "string", "format": "date-time" }
+            "reviewedAtUtc": { "type": "string" }
           }
         },
         "ciCdDeploy": {
@@ -115,7 +115,8 @@
             "deployerDisplayName": { "type": "string" },
             "deployedAtUtc": { "type": "string", "format": "date-time" },
             "hmacVerified": { "type": "boolean" },
-            "deliveryId": { "type": "string" }
+            "deliveryId": { "type": "string" },
+            "ciStatus": { "type": "string", "enum": ["PASSED", "FAILED", "SKIPPED", "UNKNOWN"] }
           }
         },
         "emergencyPir": {
@@ -125,6 +126,7 @@
             "pirApprovedUtc": { "type": "string", "format": "date-time" },
             "pirApproverCanonicalId": { "type": "string" },
             "pirApproverDisplayName": { "type": "string" },
+            "pirApproverActorClass": { "type": "string", "enum": ["HUMAN", "BOT", "SUPERVISED_AGENT", "UNSUPERVISED_AGENT"] },
             "pirTicketKey": { "type": "string" },
             "pirNotes": { "type": "string" }
           }

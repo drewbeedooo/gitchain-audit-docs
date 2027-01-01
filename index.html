@@ -21,6 +21,7 @@
   <meta name="twitter:title" content="GitChain Audit — Zero-Egress SOC 2 &amp; ISO 27001 Evidence for Jira Cloud" />
   <meta name="twitter:description" content="Runs on Atlassian cryptographic Git-to-Jira change-control ledger with deterministic CTRL-01..07 checks and offline WebCrypto verifier." />
   <meta name="twitter:image" content="https://gitchainaudit.com/assets/hero-banner-960x600.png" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" href="./assets/logo-144.png" />
   <link rel="stylesheet" href="./assets/style.css" />
   <script type="application/ld+json">
@@ -52,7 +53,8 @@
           "priceCurrency": "USD",
           "lowPrice": "29.00",
           "highPrice": "991.00",
-          "offerCount": "4"
+          "offerCount": "4",
+          "description": "Monthly site-wide Jira Cloud subscription (1-1,000 seats; tapers to $0.20/seat above 1,000 up to 100,000 seats; 10-month annual rule)."
         },
         "featureList": [
           "100% zero-egress Runs on Atlassian Forge architecture",
@@ -143,8 +145,8 @@
             zero subprocessors, and zero AI/LLM calls in compliance verdicts.
           </p>
           <div class="btn-row">
-            <a class="btn btn-primary" href="https://marketplace.atlassian.com/apps/3606837506" target="_blank" rel="noopener">View on Atlassian Marketplace ↗</a>
-            <a class="btn" href="./tools/change-control-playground/">Try Interactive Playground</a>
+            <a class="btn btn-primary" href="https://marketplace.atlassian.com/apps/3606837506" target="_blank" rel="noopener">Marketplace ↗</a>
+            <a class="btn" href="./tools/change-control-playground/">Rule Playground</a>
             <a class="btn" href="./samples/06-verify-binder-offline.html">Offline Verifier</a>
           </div>
           <div class="trust-strip">
@@ -386,10 +388,9 @@
     (function () {
       var slider = document.getElementById('seatSlider');
       function fmtMoney(v) {
-        var isWhole = Math.abs(v - Math.round(v)) < 0.001;
         return '$' + v.toLocaleString(undefined, {
-          minimumFractionDigits: isWhole ? 0 : 2,
-          maximumFractionDigits: isWhole ? 0 : 2
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
         });
       }
       function update() {

@@ -14,6 +14,7 @@
   <meta property="og:url" content="https://gitchainaudit.com/docs/cicd-blueprints/" />
   <meta property="og:image" content="https://gitchainaudit.com/assets/highlight-1-zero-egress-1840x900.png" />
   <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" href="../../assets/logo-144.png" />
   <link rel="stylesheet" href="../../assets/style.css" />
   <script type="application/ld+json">
@@ -80,6 +81,9 @@
           <h3>Map Identities &amp; Test</h3>
           <p class="muted" style="margin:0;">Map Jira Account IDs to Git handles in the Auditor Console (hashed via <code>emailSha256</code>), then run a deploy and confirm HTTP <code>202 {"status":"accepted"}</code>.</p>
         </div>
+      </div>
+      <div class="callout" style="margin:12px 0 0;">
+        <strong>Identity Mapping Prefix:</strong> In the Auditor Console (<code>identity-map</code>), enter Git handles with the <strong><code>github:&lt;login&gt;</code></strong> prefix (e.g., <code>github:mchen-dev</code>) so cross-system <code>CTRL-04</code> / <code>CTRL-05</code> checks match cleanly.
       </div>
       <div class="btn-row" style="margin-top:14px;">
         <a class="btn btn-primary" href="https://github.com/drewbeedooo/gitchain-audit-action" target="_blank" rel="noopener">Open-Source GitHub Action (MIT) ↗</a>
@@ -188,7 +192,8 @@ jobs:
       "deployerCanonicalId": "bot-github-actions",
       "deployerDisplayName": "GitHub Actions",
       "deployedAtUtc": "2026-12-30T16:10:00.000Z",
-      "hmacVerified": true,
+      "hmacVerified": false,
+      "ciStatus": "PASSED",
       "deliveryId": "gha-123456789-a1b2c3d4"
     },
     "emergencyPir": null
@@ -238,7 +243,7 @@ for (let attempt = 1; attempt &lt;= 4; attempt++) {
     </div>
 
     <div class="card">
-      <h2>1. GitHub Actions</h2>
+      <h2>1. GitHub Actions (Manual Script Fallback)</h2>
       <div class="code-wrap">
         <button class="copy-btn" type="button" data-copy="gha-yml">Copy</button>
         <div class="code" id="gha-yml">name: Emit Signed GitChain Evidence
@@ -248,28 +253,30 @@ on:
 jobs:
   emit:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 2 }
       - uses: actions/setup-node@v4
         with: { node-version: "24" }
-      - name: Capture gitTreeSha &amp; Send Signed Evidence
+      - name: Verify Checksum &amp; Emit Signed Evidence
         env:
           GITCHAIN_WEBTRIGGER_URL: ${{ secrets.GITCHAIN_WEBTRIGGER_URL }}
           GITCHAIN_WEBHOOK_SECRET: ${{ secrets.GITCHAIN_WEBHOOK_SECRET }}
-          WINDOW_ID: WIN-2026-Q4-PROD
+          GITCHAIN_WINDOW_ID: WIN-2026-Q4-PROD
+          GITCHAIN_CI_STATUS: PASSED
         run: |
-          export COMMIT_SHA="$GITHUB_SHA"
-          export TREE_SHA="$(git rev-parse HEAD^{tree})"
-          export DELIVERY_ID="gha-${GITHUB_RUN_ID}-${GITHUB_SHA:0:8}"
-          # Populate gitchain-payload.json using your Jira/PR metadata step, then:
-          node scripts/emit-gitchain.mjs gitchain-payload.json</div>
+          curl -fsSL https://raw.githubusercontent.com/drewbeedooo/gitchain-audit-action/v1.0.1/src/emit.mjs -o emit.mjs
+          echo "164f07d6c186b6ed42b54a120b594156b9320d79da0b254c0acac0d253d1c71f  emit.mjs" | sha256sum -c -
+          node emit.mjs</div>
       </div>
     </div>
 
     <div class="card">
       <h2>2. GitLab CI (Merge Trains)</h2>
-      <p class="muted" style="margin:0 0 8px;">Run <code>src/emit.mjs</code> from <a href="https://github.com/drewbeedooo/gitchain-audit-action" target="_blank" rel="noopener">gitchain-audit-action</a> directly with Node.js 24 — zero <code>npm install</code> needed.</p>
+      <p class="muted" style="margin:0 0 8px;">Downloads <code>src/emit.mjs</code> (<code>v1.0.1</code>), verifies its exact <strong>SHA-256 checksum</strong> before executing, and accepts optional <code>GITCHAIN_PR_*</code> / <code>GITCHAIN_REVIEW_*</code> env vars for MR metadata (see <a href="https://github.com/drewbeedooo/gitchain-audit-action" target="_blank" rel="noopener">README</a>).</p>
       <div class="code-wrap">
         <button class="copy-btn" type="button" data-copy="gl-yml">Copy</button>
         <div class="code" id="gl-yml">emit_gitchain_evidence:
@@ -278,7 +285,8 @@ jobs:
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
   script:
-    - curl -fsSL https://raw.githubusercontent.com/drewbeedooo/gitchain-audit-action/v1.0.0/src/emit.mjs -o emit.mjs
+    - curl -fsSL https://raw.githubusercontent.com/drewbeedooo/gitchain-audit-action/v1.0.1/src/emit.mjs -o emit.mjs
+    - echo "164f07d6c186b6ed42b54a120b594156b9320d79da0b254c0acac0d253d1c71f  emit.mjs" | sha256sum -c -
     - node emit.mjs</div>
       </div>
     </div>
@@ -294,7 +302,8 @@ jobs:
           name: Emit Signed GitChain Evidence
           image: node:24-alpine
           script:
-            - curl -fsSL https://raw.githubusercontent.com/drewbeedooo/gitchain-audit-action/v1.0.0/src/emit.mjs -o emit.mjs
+            - curl -fsSL https://raw.githubusercontent.com/drewbeedooo/gitchain-audit-action/v1.0.1/src/emit.mjs -o emit.mjs
+            - echo "164f07d6c186b6ed42b54a120b594156b9320d79da0b254c0acac0d253d1c71f  emit.mjs" | sha256sum -c -
             - node emit.mjs</div>
       </div>
     </div>
@@ -307,12 +316,14 @@ jobs:
   - task: NodeTool@0
     inputs: { versionSpec: '24.x' }
   - script: |
-      curl -fsSL https://raw.githubusercontent.com/drewbeedooo/gitchain-audit-action/v1.0.0/src/emit.mjs -o emit.mjs
+      curl -fsSL https://raw.githubusercontent.com/drewbeedooo/gitchain-audit-action/v1.0.1/src/emit.mjs -o emit.mjs
+      echo "164f07d6c186b6ed42b54a120b594156b9320d79da0b254c0acac0d253d1c71f  emit.mjs" | sha256sum -c -
       node emit.mjs
     env:
       GITCHAIN_WEBTRIGGER_URL: $(GITCHAIN_WEBTRIGGER_URL)
       GITCHAIN_WEBHOOK_SECRET: $(GITCHAIN_WEBHOOK_SECRET)
-      GITCHAIN_WINDOW_ID: WIN-2026-Q4-PROD</div>
+      GITCHAIN_WINDOW_ID: WIN-2026-Q4-PROD
+      GITCHAIN_CI_STATUS: PASSED</div>
       </div>
     </div>
   </main>
@@ -321,11 +332,15 @@ jobs:
     <div class="footer-inner">
       <div><strong>GitChain Audit</strong> · Zero-Egress Change Ledger for Jira Cloud</div>
       <div class="footer-links">
+        <a href="../../guides/soc2-cc8-1-jira-git-audit-guide/">CC8.1 Guide</a>
+        <a href="../../guides/jira-connect-eos-2027-forge-migration/">Connect EoS Guide</a>
+        <a href="https://github.com/drewbeedooo/gitchain-audit-action" target="_blank" rel="noopener">GitHub Action ↗</a>
         <a href="../../support/">Support</a>
         <a href="../../security/">Security &amp; Trust</a>
         <a href="../../legal/privacy/">Privacy Policy</a>
         <a href="../../legal/terms/">Terms of Service</a>
         <a href="../../llms.txt">llms.txt</a>
+        <a href="../../feed.xml">Atom</a>
       </div>
     </div>
   </footer>
