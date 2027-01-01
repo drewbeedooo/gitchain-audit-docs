@@ -112,6 +112,7 @@ img { max-width: 100%; height: auto; }
   gap: 28px;
   align-items: center;
 }
+.hero-split > * { min-width: 0; }
 .hero h1 { margin: 12px 0 12px; font-size: 32px; line-height: 1.18; letter-spacing: -0.02em; }
 .hero p { margin: 0 0 20px; font-size: 15.5px; color: var(--text-2); max-width: 720px; }
 .hero-media {
@@ -166,6 +167,7 @@ img { max-width: 100%; height: auto; }
 .btn:hover { background: var(--subtle); text-decoration: none; }
 .btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
 .btn-primary:hover { background: var(--brand-dark); color: #fff; }
+.btn-primary code { background: rgba(255, 255, 255, 0.22); color: #fff; }
 .btn-sm { padding: 6px 10px; font-size: 12px; }
 
 .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
